@@ -1,0 +1,20 @@
+case,quantity,value,source step
+Inputs,"Default insurer: bonds 700 at each of 1-10y, 2000 at 20y, 1000 at 30y; promises 450 at 1-10y, 3000 at 20y, 1500 at 30y (CHF m PV)",,
+PCA full 1998-2026,level / slope / curvature share of curve variance,81.1% / 10.9% / 4.5%,step2
+"Insurer, no hedge",DV01 assets / liabilities (CHF m per bp),10.785 / 12.894,step3
+"Insurer, no hedge","Surplus change, all rates -1 bp",-2.11,step3
+"Insurer, no hedge",Monthly risk full covariance / duration-only,37.58 / 30.04,step3
+"Insurer, no hedge",Risk split level / slope / curvature / rest (full window),32.8% / 33.0% / 26.0% / 8.2%,step3
+"Insurer, no hedge",Parallel -50 bp: first-order / exact,-105.5 / -115.5,step3
+Scenario 2019,duration-only / first-order / exact,-133.0 / -232.6 / -271.2,step4
+Scenario 2015,duration-only / first-order / exact,-110.3 / -97.0 / -106.1,step4
+Scenario 2008,duration-only / first-order / exact,-297.3 / -127.3 / -155.6,step4
+Scenario 2022,duration-only / first-order / exact,229.3 / 346.9 / 273.6,step4
+Scenario A,duration-only / first-order / exact,-133.0 / -232.6 / -271.2,step4
+Scenario B,duration-only / first-order / exact,172.2 / 137.8 / 120.3,step4
+H0 · no hedge,trades: none; monthly risk,"37.6; exact 2019 -271.2, B 120.3",step5
+Hd · duration-matching (switch 1-5y → 10y),"trades: switch→10y: +3,033; monthly risk","29.9; exact 2019 -53.6, B -56.7",step5
+Hd30 · duration-matching (switch 1-5y → 30y),trades: switch→30y: +787; monthly risk,"12.7; exact 2019 -25.9, B 1.0",step5
+H1 · level only (switch 1-5y → 30y),trades: switch→30y: +731; monthly risk,"13.2; exact 2019 -43.2, B 9.4",step5
+"H2 · level + slope (sell 1-5y, buy 30y)","trades: short 1-5y: -2,402; 30y: +949; monthly risk","12.1; exact 2019 5.1, B 11.3",step5
+"H3 · level + slope + curvature (sell 1-5y, buy 10y + 30y)","trades: short 1-5y: -2,442; 10y: +37; 30y: +938; monthly risk","12.0; exact 2019 4.1, B 11.1",step5
