@@ -14,7 +14,12 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text-primary); background: var(--surface-0); }
-header { background: var(--navy); color: #fff; padding: 18px 28px; }
+header { position: relative; background: var(--navy); color: #fff; padding: 18px 28px; }
+header h1, header p { padding-right: 260px; }
+.hnav { position: absolute; top: 16px; right: 24px; display: flex; gap: 8px; }
+.hnav button { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 8px; padding: 7px 12px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.hnav button:hover, .hnav button.on { background: #fff; color: var(--navy); }
+#infoBack { margin: 0 0 14px; }
 header h1 { margin: 0 0 4px; font-size: 22px; }
 header p { margin: 0; color: #c9d6e6; max-width: 1100px; }
 .wrap { max-width: 1280px; margin: 0 auto; padding: 18px 24px 40px; }
@@ -148,6 +153,7 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
 </head>
 <body>
 <header>
+  <nav class="hnav"><button data-info="t5">How it works</button><button data-info="t4">Validation</button></nav>
   <h1>Yield-curve risk X-ray: how much of a Swiss insurer's surplus to hedge, and with which maturities</h1>
   <p>For the ALM team of a Swiss life insurer: replays real CHF curve moves (SNB data 1997-2026) on today's balance sheet, explains the loss in three movements (level, slope, curvature) found by principal component analysis, and computes the hedge that neutralises them.
   &nbsp;<span class="tag obs">Observed</span> SNB data &nbsp;<span class="tag calc">Calculated</span> by the tool &nbsp;<span class="tag hyp">Hypothetical</span> invented insurer, forward scenarios, trades</p>
@@ -212,8 +218,6 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
   <div class="tabs" id="tabs">
     <button data-t="t1" class="on">1 · Result and hedge</button>
     <button data-t="t3">2 · Risk and the 3 movements</button>
-    <button data-t="t4">3 · Validation</button>
-    <button data-t="t5">How it works</button>
   </div>
 
   <section class="tab on" id="t1">
@@ -284,7 +288,12 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
     <div class="panel"><h2>Risk split and sensitivities <span class="tag calc">Calculated</span></h2><div id="tblRisk"></div></div>
   </section>
 
-  <section class="tab" id="t4">
+
+  </div>
+  <div id="infoView" style="display:none">
+    <button class="btn" id="infoBack">← Back to the tool</button>
+  <section class="tab info" id="t4">
+    <div class="story"><b>What this page is for.</b> It proves the tool can be trusted, and it is the same for every scenario: (1) with the example insurer, every number matches the reference Python model of the project; (2) the maths identity behind the risk split holds; (3) wrong or extreme inputs are caught with a clear message.</div>
     <div class="panel"><h2>1. Does the tool reproduce the Python reference model?</h2>
       <p class="note" style="margin-top:0">Computed live with the default insurer and the full window (independent of the steps you chose), compared with <code>reference_values_for_tool.csv</code> from step2-step5 Python scripts.</p>
       <div id="tblRef"></div></div>
@@ -294,7 +303,7 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
       <p class="note">The gap between first-order and exact grows with the square of the move (Taylor: ½·ΔyᵀHΔy). For the insurer the surplus bends downwards, so the straight line understates losses when rates fall.</p></div>
   </section>
 
-  <section class="tab prose" id="t5">
+  <section class="tab info prose" id="t5">
     <div class="panel">
       <h2>How to run</h2>
       <p>Open this HTML file in any browser (Chrome, Safari, Firefox, Edge). Nothing to install, no internet needed: the SNB data and the calculation code are inside the page. Every number is recalculated from the data and the inputs each time you generate or confirm a scenario.</p>
@@ -323,7 +332,6 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
       <p class="note">Data: Swiss National Bank data portal (data.snb.ch), cubes rendoblid and rendeiduebd, retrieved 3 Dec 2026. Model: Matt &amp; Mattia Colombo, MEF project HEC Lausanne, Dec 2026.</p>
     </div>
   </section>
-
   </div>
 </div>
 <div id="tip"></div>
@@ -787,10 +795,27 @@ function renderBar() {
   });
 }
 
+let infoPrev = null;
+document.querySelectorAll(".hnav button").forEach((b) => b.addEventListener("click", () => {
+  const id = b.dataset.info;
+  if (!infoPrev) infoPrev = { wiz: $("wizard").style.display, res: $("results").style.display, bar: $("scbar").style.display };
+  $("wizard").style.display = "none"; $("results").style.display = "none"; $("scbar").style.display = "none";
+  $("infoView").style.display = "";
+  document.querySelectorAll("#infoView .tab").forEach((t) => t.classList.toggle("on", t.id === id));
+  document.querySelectorAll(".hnav button").forEach((x) => x.classList.toggle("on", x === b));
+  if (id === "t4") renderValidation();
+  window.scrollTo(0, 0);
+}));
+$("infoBack").addEventListener("click", () => {
+  $("infoView").style.display = "none";
+  if (infoPrev) { $("wizard").style.display = infoPrev.wiz; $("results").style.display = infoPrev.res; $("scbar").style.display = infoPrev.bar; }
+  infoPrev = null;
+  document.querySelectorAll(".hnav button").forEach((x) => x.classList.remove("on"));
+});
 $("tabs").addEventListener("click", (ev) => {
   const b = ev.target.closest("button"); if (!b) return;
   document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("on", x === b));
-  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.id === b.dataset.t));
+  document.querySelectorAll("#results .tab").forEach((t) => t.classList.toggle("on", t.id === b.dataset.t));
 });
 
 // ---------- results ----------
