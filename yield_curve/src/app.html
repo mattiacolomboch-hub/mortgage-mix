@@ -270,7 +270,7 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
       
     </div>
     <div class="panel" style="margin-bottom:16px"><h2>How much to hedge: protection in one move vs gain given up in the other</h2><div id="legTrade" class="legend"></div><div class="chart" id="chTrade" style="max-width:760px"></div>
-      <div class="balance" id="balance"></div>
+      <div class="balance" id="balance" style="display:none"></div>
       <p class="note" id="tradeNote"></p></div>
     <div class="genrow"><button class="btn primary big" id="confirmHedge">Confirm this hedge → see the final results</button></div>
   </div>
@@ -995,7 +995,7 @@ function render(inp, s) {
   } else $("balance").innerHTML = `<b>No balanced ratio between 0% and 200%</b> for ${esc(hName)}: the two lines do not cross in this range.`;
   if ($("useBal")) $("useBal").addEventListener("click", (ev) => { cur().ratio = Number(ev.target.dataset.r); rerender(); });
   $("tradeNote").textContent = (inp.hedge === "none" ? "No hedge chosen: the lines show H1 for reference. " : "") +
-    "Dashed line = your hedge ratio; the lines cross at the balanced ratio. More hedging cuts the loss in one move and gives up gain in the other: the insurer picks the ratio that matches its view on rates. Hover the chart for exact amounts.";
+    "Dashed line = your hedge ratio. More hedging cuts the loss in one move and gives up gain in the other: the insurer picks the ratio that matches its view on rates. Hover the chart for exact amounts.";
   const tr = Object.entries(M.applied);
   table("tblTrades", ["Trade", "Amount (present value)", "What it means"], tr.length ? tr.map(([k, x]) => [k, { v: chf(x), c: cls(x) },
     k.startsWith("switch") ? `sell ${chf(Math.abs(x) / 5, false)} of each 1-5y bond, buy ${chf(Math.abs(x), false)} at ${k.slice(7)}` : k === "short 1-5y" ? `sell ${chf(Math.abs(x) / 5, false)} of each 1-5y bond` : `buy ${chf(x, false)} at ${k}`])
