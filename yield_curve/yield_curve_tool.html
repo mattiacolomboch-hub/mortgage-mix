@@ -103,6 +103,7 @@ h2.part .sub { font-size: 14px; font-weight: 400; color: var(--text-secondary); 
 details.gk { background: #fff; border: 1px solid var(--border); border-radius: 12px; margin: 10px 0; padding: 0 16px; }
 details.gk > summary { cursor: pointer; padding: 14px 0; font-weight: 700; font-size: 16px; }
 details.gk[open] { padding-bottom: 14px; } details.gk .sub { font-weight: 400; color: var(--text-secondary); font-size: 14px; }
+#progress .later { opacity: .45; }
 .exnote:empty { display: none; } .exnote { margin: 10px 0 0; font-size: 14px; color: var(--text-secondary); }
 p.intro { margin: 0 0 6px; } ul.intro { margin: 0 0 8px; padding-left: 22px; } ul.intro li { margin: 2px 0; }
 .setup { background: #f1f3f6; border-radius: 10px; padding: 14px 16px; margin: 12px 0 14px; border-bottom: 2px dashed #b9c0ca; }
@@ -223,8 +224,8 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
 
   <div id="results" style="display:none">
   <div id="decide">
-    <div class="stepper"><span class="done">✓ Scenario built</span><span class="cur">Choose your hedge</span><span class="">Final results</span></div>
-    <h2 class="part" style="border:0;padding-top:0;margin-top:6px">Choose your hedge <span class="sub">only what you need to decide; the full results come after</span></h2>
+    <div class="stepper"><span class="done">✓ Steps 1-4 · scenario built</span><span class="cur">5 · Choose your hedge</span><span class="">6 · Final results</span></div>
+    <h2 class="part" style="border:0;padding-top:0;margin-top:6px">Step 5 · Choose your hedge <span class="sub">only what you need to decide; the full results come after</span></h2>
     <div id="warn1"></div>
     <div class="tiles" id="tiles1"></div>
     <div class="suggest" id="suggest" style="margin-top:16px"></div>
@@ -257,7 +258,7 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
     <div class="genrow"><button class="btn primary big" id="confirmHedge">Confirm this hedge → see the final results</button></div>
   </div>
   <div id="final" style="display:none">
-    <div class="stepper"><span class="done">✓ Scenario built</span><span class="done">Choose your hedge</span><span class="cur">Final results</span></div>
+    <div class="stepper"><span class="done">✓ Steps 1-4 · scenario built</span><span class="done">✓ 5 · Choose your hedge</span><span class="cur">6 · Final results</span></div>
     <div class="finhead"><h2 class="part" id="finTitle" style="border:0;padding-top:0;margin:6px 0"></h2><button class="btn" id="changeHedge">← Change the hedge</button></div>
     <div class="tiles" id="tiles2"></div>
     <div class="grid2" style="margin-top:16px">
@@ -319,12 +320,15 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
       <h2>How to run</h2>
       <p>Open this HTML file in any browser (Chrome, Safari, Firefox, Edge). Nothing to install, no internet needed: the SNB data and the calculation code are inside the page. Every number is recalculated from the data and the inputs each time you generate or confirm a scenario.</p>
       <h2>What each step does</h2>
-      <ul>
-        <li><b>Steps 2 to 4, direction, protected move and other direction</b>: the curve move applied instantly to today's curve. Observed: real moves from 2019, 2015, 2008, 2022. Hypothetical: A (2019 shape replayed, SNB at 0%) and B (about three SNB hikes: Aug-Dec 2022 shape scaled to +75 bp at 1 year). Custom: same move at every maturity.</li>
-        <li><b>Choosing the hedge</b> (page "Choose your hedge", after generating): which Confederation bonds the insurer trades. <b>Hedge ratio</b>: how much of that hedge is done (100% = the full hedge).</li>
-        <li><b>History window</b> (page "Choose your hedge", advanced): which past months define the covariance matrix and the 3 movements (risk and hedges H1-H3 depend on it; scenario replays do not).</li>
-        <li><b>Step 1, positions</b>: the insurer's bonds and promises by maturity. A maturity can be switched off with its checkbox.</li><li><b>Generate scenario</b>: saves the choices as Scenario 1, 2, ... at the top. Edit reopens the steps; Confirm changes updates that scenario</li>
-      </ul>
+      <p>The tool follows 6 steps, in this order.</p>
+      <ol>
+        <li><b>Step 1, portfolio</b>: the insurer's bonds and promises by maturity, at today's value. Start from the example insurer or a blank table; enter totals + percentages or each amount. A maturity can be switched off with its checkbox.</li>
+        <li><b>Step 2, direction</b>: do you fear that rates fall or rise?</li>
+        <li><b>Step 3, move to protect against</b>: one curve move in that direction, applied instantly to today's curve. Observed: real moves from 2019, 2015, 2008, 2022. Hypothetical: A (2019 shape replayed, SNB at 0%), B (about three SNB hikes: Aug-Dec 2022 shape scaled to +75 bp at 1 year), or a custom move (same move at every maturity).</li>
+        <li><b>Step 4, other direction</b>: the move in the opposite direction, to see what protection costs if you are wrong. Then <b>Generate scenario</b> saves your answers as Scenario 1, 2, ... at the top (✏️ renames it, ⚙︎ changes its answers).</li>
+        <li><b>Step 5, choose your hedge</b>: compare the hedges, see the suggested one, then pick which Confederation bonds to trade (hedge type) and how much of it to do (hedge ratio, 100% = the full hedge). Advanced, optional: the history window, i.e. which past months define the 3 movements and the monthly risk (standard: full 1998-2026). Then <b>Confirm this hedge</b>.</li>
+        <li><b>Step 6, final results</b>: the result of your decision at the top, and "good to know" details below.</li>
+      </ol>
       <h2>The method in five lines</h2>
       <ol>
         <li><b>Data</b>: SNB month-end Confederation spot rates, 12 maturities, Dec 1997-Nov 2026 → monthly changes Δy in bp.</li>
@@ -1220,7 +1224,8 @@ function advance(k) { done[k] = true; stepOpen = nextOpen(k); renderWizard(); }
 function renderWizard() {
   const ex = impactsNoHedge(st);
   // progress bar
-  $("progress").innerHTML = ORDER.map((k, i) => `<div class="${done[k] ? "done" : ""} ${stepOpen === k ? "cur" : ""}"><div class="bar"></div><div class="t">${i + 1}. ${STEP_NAMES[k - 1]}</div></div>`).join("");
+  $("progress").innerHTML = ORDER.map((k, i) => `<div class="${done[k] ? "done" : ""} ${stepOpen === k ? "cur" : ""}"><div class="bar"></div><div class="t">${i + 1}. ${STEP_NAMES[k - 1]}</div></div>`).join("") +
+    `<div class="later"><div class="bar"></div><div class="t">5. Choose hedge</div></div><div class="later"><div class="bar"></div><div class="t">6. Final results</div></div>`;
   // summaries
   const sums = {
     1: st.dir ? (st.dir === "fall" ? "Rates fall ↓" : "Rates rise ↑") : "",
@@ -1275,7 +1280,7 @@ function renderWizard() {
   const all = [1, 2, 3, 4].every((k) => done[k]);
   $("generate").disabled = !all;
   $("generate").textContent = editing >= 0 ? "Confirm changes" : "Generate scenario";
-  $("genHint").textContent = all ? "" : "Answer the 4 questions to generate the scenario. You choose the hedge after seeing the results.";
+  $("genHint").textContent = all ? "" : "Answer steps 1 to 4 to generate the scenario. Step 5 (the hedge) comes after you see the results.";
   $("cancelEdit").style.display = saved.length ? "" : "none";
   $("wizTitle").textContent = editing >= 0 ? `Edit ${saved[editing].name}` : `Build Scenario ${saved.length + 1}`;
 }
@@ -1522,7 +1527,7 @@ function render(inp, s) {
 
   const cell = (v) => `<td class="${cls(v)}"><b>${chf(v)}</b> (${pct(v)})</td>`;
   $("warn1").innerHTML = warn ? `<div class="msgs">${warn}</div>` : "";
-  $("finTitle").textContent = `Final results: ${s.name}`;
+  $("finTitle").textContent = `Step 6 · Final results: ${s.name}`;
   $("preview").innerHTML = hedgeOn
     ? `<b>With this choice:</b> if "${esc(nmMain)}" ${chf(uMain.exact)} → <b>${chf(rMain.exact)}</b> · if "${esc(nmAlt)}" ${chf(uAlt.exact)} → <b>${chf(rAlt.exact)}</b> · bonds traded ${chf(E.sum(Object.values(M.applied).map((x) => Math.abs(x))), false)}`
     : `<b>No hedge:</b> if "${esc(nmMain)}" ${chf(uMain.exact)} · if "${esc(nmAlt)}" ${chf(uAlt.exact)}`;
