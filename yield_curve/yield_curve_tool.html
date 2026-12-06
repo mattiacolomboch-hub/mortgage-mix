@@ -260,6 +260,7 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
     <div class="panel hedgepick" style="margin-bottom:16px"><h2>Choose your hedge</h2>
         <div class="cards" id="hedgeList"></div>
         <p style="margin:14px 0 4px"><b>How much of this hedge? <span id="ratioOut">100%</span></b> <small>(0% = no protection, 100% = the full hedge, up to 200%)</small></p>
+        <p class="note" style="margin:0 0 8px"><b>This depends only on your opinion about the future.</b> The more you fear the move you protect against, the closer you go to 100%. If you think the other move is more likely, you go lower and keep more of its gain. Above 100% is over-hedging: you no longer just protect, you bet that the feared move will happen.</p>
         <input type="range" id="ratio" min="0" max="200" step="1" value="100">
         <div class="preview" id="preview"></div>
         <details class="adv"><summary>Advanced: history window for the PCA (standard: full 1998-2026)</summary>
