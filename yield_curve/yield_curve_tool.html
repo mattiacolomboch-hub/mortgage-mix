@@ -100,7 +100,9 @@ h2.part .sub { font-size: 14px; font-weight: 400; color: var(--text-secondary); 
 .stepper span.done { background: #e3f2e5; color: #1a7f37; } .stepper span.cur { background: var(--s2); color: #fff; }
 .finhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .preview { margin-top: 12px; padding: 10px 14px; background: #f1f3f6; border-radius: 8px; font-size: 15px; }
-h3.gk { margin: 22px 0 10px; font-size: 16px; }
+details.gk { background: #fff; border: 1px solid var(--border); border-radius: 12px; margin: 10px 0; padding: 0 16px; }
+details.gk > summary { cursor: pointer; padding: 14px 0; font-weight: 700; font-size: 16px; }
+details.gk[open] { padding-bottom: 14px; } details.gk .sub { font-weight: 400; color: var(--text-secondary); font-size: 14px; }
 .exnote:empty { display: none; } .exnote { margin: 10px 0 0; font-size: 14px; color: var(--text-secondary); }
 p.intro { margin: 0 0 6px; } ul.intro { margin: 0 0 8px; padding-left: 22px; } ul.intro li { margin: 2px 0; }
 .setup { background: #f1f3f6; border-radius: 10px; padding: 14px 16px; margin: 12px 0 14px; border-bottom: 2px dashed #b9c0ca; }
@@ -262,12 +264,13 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
       <div class="panel"><h2>The decision: protection in one move vs gain given up in the other</h2><div id="legTrade" class="legend"></div><div class="chart" id="chTrade"></div>
         <p class="note" id="tradeNote"></p></div>
       <div class="panel"><h2>The trades <span class="tag hyp">Hypothetical</span></h2><div id="tblTrades"></div>
-        <h3>Exposure to each movement after the hedge</h3><div id="tblExpo"></div>
-        <p class="note">H1, H2, H3 solve the square linear system V<sub>k</sub>ᵀU·n = −V<sub>k</sub>ᵀg for the first k movements (1×1, 2×2, 3×3). Duration-matching only sets the total DV01 gap to zero, so it does not say which maturity to use.</p></div>
+        <details><summary><b>Technical: exposure to each movement after the hedge</b></summary><div id="tblExpo"></div>
+        <p class="note">H1, H2, H3 solve the square linear system V<sub>k</sub>ᵀU·n = −V<sub>k</sub>ᵀg for the first k movements (1×1, 2×2, 3×3). Duration-matching only sets the total DV01 gap to zero, so it does not say which maturity to use.</p></details></div>
     </div>
     <div class="panel" style="margin-top:16px" style="margin-top:16px"><h2>All moves at a glance, with your hedge <span class="tag calc">Calculated</span></h2><div id="tblAll"></div>
       <p class="note">Exact change in surplus for every move in the menu, without and with your hedge.</p></div>
     <h2 class="part">Good to know <span class="sub">why the numbers look like this; not needed for the decision</span></h2>
+    <details class="gk"><summary>Why duration alone gets it wrong, and how the curve moves</summary>
     <div class="story" id="story1"></div>
     <div class="grid2" style="margin-top:16px">
       <div class="panel"><h2>The curve before and after <span class="tag obs">Observed</span> today + <span class="tag hyp">scenario</span></h2><div id="legCurve" class="legend"></div><div class="chart" id="chCurve"></div>
@@ -275,13 +278,16 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
       <div class="panel"><h2>Change in surplus, three ways <span class="tag calc">Calculated</span></h2><div id="legWays" class="legend"></div><div class="chart" id="chWays"></div>
         <p class="note">Chart in CHF million. Duration-only: every maturity moves by the average move. First-order: gradient · move (each maturity separately). Exact: every cash flow repriced on the new curve (includes convexity). The exact number is the one to report.</p></div>
     </div>
+    </details>
+    <details class="gk"><summary>Where the change comes from (level, slope, curvature) and all moves without a hedge</summary>
     <div class="grid2">
       <div class="panel"><h2>Where the change comes from: the 3 movements <span class="tag calc">Calculated</span></h2><div id="legParts" class="legend"></div><div class="chart" id="chParts"></div>
         <p class="note">Chart in CHF million. First-order change split into level, slope, curvature and the 9 remaining movements: e<sub>k</sub> · f<sub>k</sub>, with e = Vᵀg (exposure) and f = VᵀΔy (size of each movement in the scenario). The parts add up exactly to the first-order total.</p></div>
       <div class="panel"><h2>All moves at a glance, no hedge <span class="tag calc">Calculated</span></h2><div id="tblAll0"></div>
         <p class="note">Exact change in surplus for every move in the menu. "Bonds alone" is what a view that ignores the promises would report.</p></div>
     </div>
-    <h3 class="gk">The market: the 3 typical movements (they come from the SNB data and the history window, not from your scenario)</h3>
+    </details>
+    <details class="gk"><summary>The market: the 3 typical movements <span class="sub">(from the SNB data and the history window, not from your scenario)</span></summary>
     <div class="tiles" id="tiles3"></div>
     <div class="grid2" style="margin-top:16px">
       <div class="panel"><h2>Shapes of the 3 typical movements <span class="tag calc">Calculated</span></h2><div id="legLoad" class="legend"></div><div class="chart" id="chLoad"></div>
@@ -289,7 +295,10 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
       <div class="panel"><h2>Where the surplus is exposed, by maturity <span class="tag calc">Calculated</span></h2><div id="legGrad" class="legend"></div><div class="chart" id="chGrad"></div>
         <p class="note">Chart in CHF million: change when the rate at one maturity falls by 1 bp, all others unchanged (key-rate DV01). Surplus = bonds gain minus extra cost of promises = −g.</p></div>
     </div>
+    </details>
+    <details class="gk"><summary>Risk split and sensitivities (technical table)</summary>
     <div class="panel"><h2>Risk split and sensitivities <span class="tag calc">Calculated</span></h2><div id="tblRisk"></div></div>
+    </details>
   </div>
   </div>
   <div id="infoView" style="display:none">
