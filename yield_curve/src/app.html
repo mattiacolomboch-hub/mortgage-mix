@@ -47,6 +47,17 @@ table.bs input { width: 78px; padding: 3px 5px; text-align: right; }
 .tile .v { font-size: 26px; font-weight: 700; margin: 2px 0; }
 .tile .s { font-size: 12px; color: var(--text-secondary); }
 .tile.hl { border: 2px solid var(--s2); }
+.seg { display: flex; gap: 6px; }
+.seg button { flex: 1; padding: 7px; border: 1px solid #c8cdd4; border-radius: 6px; background: #fff; font: inherit; font-weight: 600; cursor: pointer; color: var(--text-secondary); }
+.seg button.on { background: #0f2a4a; color: #fff; border-color: #0f2a4a; }
+.sclist label.sci { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; margin: 6px 0; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.sclist label.sci.on { border-color: var(--s2); background: #fff8f3; }
+.sclist label.sci input { margin-top: 3px; }
+.sclist .top { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
+.sclist .num { font-weight: 700; white-space: nowrap; }
+.sclist .d { font-size: 12px; color: var(--text-secondary); }
+.sev { white-space: nowrap; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 8px; background: #f1f2f4; color: #444; margin-left: 4px; }
+.sev.worst { background: #fdecea; color: var(--bad); } .sev.gain { background: #edf7ee; color: var(--good); }
 .story { background: #fffdf6; border: 1px solid #f1e2b8; border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; font-size: 14.5px; }
 .story b { font-weight: 700; }
 .story .hint { margin-top: 6px; color: #7a4f00; font-size: 13px; }
@@ -82,14 +93,17 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
 <aside>
   <div class="panel">
     <h2>Decision inputs</h2>
-    <label>Scenario 1: the danger <small>(what you want protection against)</small></label>
-    <select id="scMain"></select>
-    <label>Scenario 2: the opposite case <small>(where protection costs you)</small></label>
-    <select id="scAlt"></select>
+    <label>1. Which way could rates move?</label>
+    <div class="seg" id="dirSeg"><button data-d="fall" class="on">Rates fall ↓</button><button data-d="rise">Rates rise ↑</button></div>
+    <label>2. Which move do you want to protect against? <small>(ranked from worst to mildest for your balance sheet, no hedge)</small></label>
+    <div class="sclist" id="scList"></div>
     <div id="customBox" style="display:none">
-      <label>Custom parallel move <small>(bp, all maturities, applies to "Custom")</small></label>
+      <label>Custom move <small>(bp, same at every maturity)</small></label>
       <input type="number" id="customBp" value="-50" step="5">
     </div>
+    <input type="hidden" id="scMain" value="A">
+    <label>3. And if rates go the other way instead? <small>(this shows what the protection costs you)</small></label>
+    <select id="scAlt"></select>
     <label>Hedge type</label>
     <select id="hedge"></select>
     <label>Hedge ratio: <span id="ratioOut">100%</span> <small>(0-200% of the hedge)</small></label>
@@ -223,11 +237,54 @@ const fmtU = (v, d = 1) => v.toLocaleString("en-US", { minimumFractionDigits: d,
 const cls = (v) => (v < -0.05 ? "neg" : v > 0.05 ? "pos" : "");
 
 // ---------- controls ----------
-const SC_OPTS = [["A", "A · rates FALL, SNB stays at 0% (2019 shape) [hypothetical]"], ["B", "B · rates RISE, ~3 SNB hikes [hypothetical]"],
-  ["2019", "2019 · rates FALL to record lows [observed]"], ["2015", "2015 · rates FALL, negative rates [observed]"],
-  ["2008", "2008 · rates FALL, financial crisis [observed]"], ["2022", "2022 · rates RISE, inflation shock [observed]"], ["custom", "Custom parallel move [hypothetical]"]];
-for (const id of ["scMain", "scAlt"]) $(id).innerHTML = SC_OPTS.map(([k, l]) => `<option value="${k}">${l}</option>`).join("");
-$("scMain").value = "A"; $("scAlt").value = "B";
+const DIRS = { fall: ["A", "2008", "2015"], rise: ["B", "2022"] };
+const NAME = { A: "2019 shape (A)", "2008": "2008 crisis", "2015": "2015 negative rates", B: "SNB hikes (B)", "2022": "2022 inflation shock", custom: "Custom move" };
+const DESC = {
+  A: "Long rates fall most, SNB stays at 0%. Same move as Dec 2018 to Aug 2019 (record lows), replayed from today.",
+  "2008": "Short rates fall most: the SNB cuts in a crisis. Real move of Jun to Dec 2008.",
+  "2015": "All rates fall by about the same amount. Real move of Nov 2014 to Jan 2015 (negative rates, end of EUR/CHF floor).",
+  B: "About 3 SNB hikes: all rates rise, 1-year +75 bp (shape of Aug to Dec 2022). Hypothetical, priced partly by markets for 2027.",
+  "2022": "All rates rise, long rates most. Real move of Dec 2021 to Jun 2022 (inflation shock).",
+  custom: "Same move at every maturity, size typed below.",
+};
+let dir = "fall";
+function fillAlt() {
+  const other = dir === "fall" ? "rise" : "fall";
+  $("scAlt").innerHTML = DIRS[other].map((k) => `<option value="${k}">${NAME[k]} [${SC[k].kind}]</option>`).join("");
+}
+fillAlt(); $("scAlt").value = "B";
+$("dirSeg").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button"); if (!b || b.dataset.d === dir) return;
+  dir = b.dataset.d;
+  document.querySelectorAll("#dirSeg button").forEach((x) => x.classList.toggle("on", x === b));
+  $("scMain").value = "__worst__";
+  fillAlt();
+  update();
+});
+$("scList").addEventListener("change", (ev) => { if (ev.target.name === "sc") { $("scMain").value = ev.target.value; update(); } });
+function renderList(A, L) {
+  let ex = {};
+  try {
+    const m = E.buildModel(D, { A, L, window: E.WINDOWS.full, ratio: 1, hedge: "none" });
+    for (const k of [...DIRS.fall, ...DIRS.rise]) ex[k] = m.unhedged.impact(SC[k].dy).exact;
+  } catch (e) { ex = null; }
+  let keys = DIRS[dir].slice();
+  if (ex) keys.sort((a, b) => ex[a] - ex[b]);
+  if ($("scMain").value === "__worst__" || !(keys.includes($("scMain").value) || $("scMain").value === "custom")) $("scMain").value = keys[0];
+  const neg = ex ? keys.filter((k) => ex[k] < 0) : [];
+  const sevName = (k) => {
+    if (!ex) return ["", ""];
+    if (ex[k] >= 0) return ["gain for you", "gain"];
+    const i = neg.indexOf(k), n = neg.length;
+    const names = n >= 3 ? ["worst case", "medium", "mild"] : n === 2 ? ["worst case", "milder"] : ["loss"];
+    return [names[Math.min(i, names.length - 1)], i === 0 ? "worst" : ""];
+  };
+  const cur = $("scMain").value;
+  $("scList").innerHTML = keys.map((k) => {
+    const [sv, sc] = sevName(k);
+    return `<label class="sci ${cur === k ? "on" : ""}"><input type="radio" name="sc" value="${k}" ${cur === k ? "checked" : ""}><div style="flex:1"><div class="top"><span><b>${NAME[k]}</b>${sv ? `<span class="sev ${sc}">${sv}</span>` : ""}</span><span class="num">${ex ? fmt(ex[k], 0) + "m" : ""}</span></div><div class="d">${DESC[k]} <span class="tag ${SC[k].kind === "observed" ? "obs" : "hyp"}">${SC[k].kind}</span></div></div></label>`;
+  }).join("") + (ex && keys.every((k) => ex[k] >= 0) ? `<div class="note" style="color:#1d6b28">For this balance sheet, every move in this direction is a gain: there is nothing to protect against here. Protection matters if rates move the other way.</div>` : "") + `<label class="sci ${cur === "custom" ? "on" : ""}"><input type="radio" name="sc" value="custom" ${cur === "custom" ? "checked" : ""}><div style="flex:1"><div class="top"><b>Custom move</b></div><div class="d">${DESC.custom} <span class="tag hyp">hypothetical</span></div></div></label>`;
+}
 $("hedge").innerHTML = Object.entries(E.HEDGES).map(([k, h]) => `<option value="${k}">${h.label}</option>`).join("");
 $("hedge").value = "none";
 $("win").innerHTML = Object.entries(E.WINDOWS).map(([k, w]) => `<option value="${k}">${w.label}</option>`).join("") + `<option value="custom">Custom months</option>`;
@@ -343,20 +400,22 @@ function readInputs() {
     mainKey: $("scMain").value, altKey: $("scAlt").value, hedge: $("hedge").value, custom };
 }
 
-const short = (sc, key) => key === "custom" ? sc.label.replace("Custom parallel move", "Custom") : key === "A" ? "A · safe-haven" : key === "B" ? "B · tightening" : key;
+const short = (sc, key) => key === "custom" ? sc.label.replace("Custom parallel move", "Custom") : NAME[key];
 
 function update() {
   $("ratioOut").textContent = $("ratio").value + "%";
   $("winCustom").style.display = $("win").value === "custom" ? "grid" : "none";
-  $("customBox").style.display = ($("scMain").value === "custom" || $("scAlt").value === "custom") ? "block" : "none";
+  { const n = (id) => { const t = $(id).value.trim(); return t === "" ? NaN : Number(t); };
+    renderList(E.MAT.map((_, i) => n("a" + i)), E.MAT.map((_, i) => n("l" + i))); }
+  $("customBox").style.display = $("scMain").value === "custom" ? "block" : "none";
   const inp = readInputs();
   $("sumA").textContent = fmtU(E.sum(inp.A.map((v) => v || 0)), 0);
   $("sumL").textContent = fmtU(E.sum(inp.L.map((v) => v || 0)), 0);
 
   const msgs = [
     ...E.validate(D, { assets: inp.A, liabs: inp.L, window: inp.window, ratio: inp.ratio }),
-    ...E.validate(D, { shock: inp.main.dy }).map((m) => m.replace("shock", "scenario 1")),
-    ...E.validate(D, { shock: inp.alt.dy }).map((m) => m.replace("shock", "scenario 2")),
+    ...E.validate(D, { shock: inp.main.dy }).map((m) => m.replace("shock", "protected move")),
+    ...E.validate(D, { shock: inp.alt.dy }).map((m) => m.replace("shock", "other direction")),
   ].filter((m) => m !== "OK");
   if (inp.window.a > inp.window.b) msgs.unshift("ERROR window: start month is after end month");
   $("msgs").innerHTML = msgs.map((m) => `<div class="msg-${m.split(" ")[0]}">${esc(m)}</div>`).join("");
@@ -376,15 +435,15 @@ function update() {
   const tagOf = (sc) => `<span class="tag ${sc.kind === "observed" ? "obs" : "hyp"}">${sc.kind === "observed" ? "Observed move" : "Hypothetical"}</span>`;
 
   // ---- plain-language story ----
-  const dir = (sc) => { const m = E.sum(sc.dy) / 12; return m < 0 ? "fall" : m > 0 ? "rise" : "stay"; };
+  const dirOf = (sc) => { const m = E.sum(sc.dy) / 12; return m < 0 ? "fall" : m > 0 ? "rise" : "stay"; };
   const pct = (v) => fmt(100 * v / M.surplus0, 0) + "%";
   const say = (v) => (v < 0 ? `<b>loses ${fmtU(-v, 0)}m</b>` : `<b>gains ${fmtU(v, 0)}m</b>`) + ` (${pct(v)} of the surplus)`;
-  const sameDir = dir(inp.main) === dir(inp.alt);
-  const hint = sameDir ? `<div class="hint">⚠ Both scenarios make rates ${dir(inp.main)}, so they show the same side of the story. To see what protection costs, pick one scenario where rates fall and one where they rise (default: A and B).</div>` : "";
-  const hedgeTxt = hedgeOn ? `With ${esc(E.HEDGES[inp.hedge].label)} at ${$("ratio").value}%: scenario 1 → ${say(rMain.exact)}, scenario 2 → ${say(rAlt.exact)}.` : `No hedge selected yet: choose a hedge type on the left to see how much protection costs.`;
-  $("story1").innerHTML = `<b>In plain words.</b> If rates ${dir(inp.main)} like in <b>${esc(nmMain)}</b>, the insurer's surplus ${say(uMain.exact)}. A duration-only calculator would say ${fmt(uMain.durationOnly, 0)}m. If instead rates ${dir(inp.alt)} like in <b>${esc(nmAlt)}</b>, the surplus ${say(uAlt.exact)} (no hedge in both cases). ${hedgeOn ? hedgeTxt : ""}${hint}`;
-  $("story2").innerHTML = `<b>The decision.</b> Protection against scenario 1 (${esc(nmMain)}) is not free: whatever it saves there, it gives up in scenario 2 (${esc(nmAlt)}). ` +
-    (hedgeOn ? `Here: in scenario 1 the result goes from ${fmt(uMain.exact, 0)}m to <b>${fmt(rMain.exact, 0)}m</b> (hedge effect ${fmt(rMain.exact - uMain.exact, 0)}m), in scenario 2 from ${fmt(uAlt.exact, 0)}m to <b>${fmt(rAlt.exact, 0)}m</b> (hedge effect ${fmt(rAlt.exact - uAlt.exact, 0)}m). Move the hedge ratio slider to find the balance that fits your view on rates.` : hedgeTxt) + hint;
+  const sameDir = dirOf(inp.main) === dirOf(inp.alt);
+  const hint = sameDir ? `<div class="hint">⚠ Your custom move goes the same way as the comparison scenario, so both show the same side of the story. To see what protection costs, compare a fall with a rise.</div>` : "";
+  const hedgeTxt = hedgeOn ? `With ${esc(E.HEDGES[inp.hedge].label)} at ${$("ratio").value}%: ${esc(nmMain)} → ${say(rMain.exact)}, ${esc(nmAlt)} → ${say(rAlt.exact)}.` : `No hedge selected yet: choose a hedge type on the left to see how much protection costs.`;
+  $("story1").innerHTML = `<b>In plain words.</b> If rates ${dirOf(inp.main)} like in <b>${esc(nmMain)}</b>, the insurer's surplus ${say(uMain.exact)}. A duration-only calculator would say ${fmt(uMain.durationOnly, 0)}m. If instead rates ${dirOf(inp.alt)} like in <b>${esc(nmAlt)}</b>, the surplus ${say(uAlt.exact)} (no hedge in both cases). ${hedgeOn ? hedgeTxt : ""}${hint}`;
+  $("story2").innerHTML = `<b>The decision.</b> Protection against ${esc(nmMain)} is not free: whatever it saves there, it gives up if rates go the other way (${esc(nmAlt)}). ` +
+    (hedgeOn ? `Here: in ${esc(nmMain)} the result goes from ${fmt(uMain.exact, 0)}m to <b>${fmt(rMain.exact, 0)}m</b> (hedge effect ${fmt(rMain.exact - uMain.exact, 0)}m), in ${esc(nmAlt)} from ${fmt(uAlt.exact, 0)}m to <b>${fmt(rAlt.exact, 0)}m</b> (hedge effect ${fmt(rAlt.exact - uAlt.exact, 0)}m). Move the hedge ratio slider to find the balance that fits your view on rates.` : hedgeTxt) + hint;
 
   // ---- tab 1 ----
   $("tiles1").innerHTML = `
