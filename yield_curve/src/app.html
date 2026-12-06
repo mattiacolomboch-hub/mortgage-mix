@@ -185,6 +185,7 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
         <ul class="intro">
           <li><b>Bonds</b>: the Swiss Confederation bonds the insurer holds.</li>
           <li><b>Promises</b>: the pension payments it owes to its clients.</li>
+          <li><b>Surplus</b> = value of the bonds − value of the promises: what would remain after paying all the promises. This is the number the tool protects.</li>
         </ul>
         <p class="intro">All amounts are <b>what the positions are worth today</b> (market value at the curve of 30 Nov 2026), not what was paid for them.</p>
         <div class="setup">
@@ -611,9 +612,9 @@ function bsTotals() {
   const pc = (x) => `<span style="color:${ok(x) ? "#1a7f37" : x === 0 ? "#5f6670" : "#c62828"}">${fmtP(x)}%${ok(x) ? "" : " (must be 100%)"}</span>`;
   $("bsFoot").innerHTML = pct
     ? `<tr><th>Total</th><th>${pc(sa)}</th><th class="calc">${show(a)}</th><th>${pc(sl)}</th><th class="calc">${show(l)}</th></tr>
-       <tr><th>Surplus (bonds − promises)</th><th colspan="4" style="text-align:right">${show(a - l)}</th></tr>`
+       <tr><th>Surplus today (bonds − promises)</th><th colspan="4" style="text-align:right">${show(a - l)}</th></tr>`
     : `<tr><th>Total</th><th style="text-align:right">${show(a)}</th><th style="text-align:right">${show(l)}</th></tr>
-       <tr><th>Surplus (bonds − promises)</th><th colspan="2" style="text-align:right">${show(a - l)}</th></tr>`;
+       <tr><th>Surplus today (bonds − promises)</th><th colspan="2" style="text-align:right">${show(a - l)}</th></tr>`;
 }
 
 // ---------- wizard events ----------
@@ -807,7 +808,7 @@ function render(inp, s) {
 
   const cell = (v) => `<td class="${cls(v)}"><b>${chf(v)}</b> (${pct(v)})</td>`;
   $("story1").innerHTML = `${warn ? `<div class="msgs">${warn}</div>` : ""}<h2 style="margin:0 0 4px">${s.name}: what happens to the insurer's surplus</h2>
-    <div>Change in the surplus in CHF, and in % of today's surplus of ${chf(M.surplus0, false)}.</div>
+    <div><b>Surplus</b> = value of the bonds − value of the promises, both at today's curve (like a net present value). Today it is ${chf(M.surplus0, false)}. Each number below is how much the surplus changes if the move happened today, in CHF and in % of today's surplus.</div>
     <div class="tw"><table style="margin-top:8px"><thead><tr><th></th><th style="text-align:left">Move</th><th>Duration-only says</th><th>Our tool (exact)</th></tr></thead><tbody>
     <tr><td>The move you protect against</td><td style="text-align:left">${esc(nmMain)}</td>${cell(uMain.durationOnly)}${cell(uMain.exact)}</tr>
     <tr><td>If rates go the other way</td><td style="text-align:left">${esc(nmAlt)}</td>${cell(uAlt.durationOnly)}${cell(uAlt.exact)}</tr>
@@ -816,7 +817,7 @@ function render(inp, s) {
 
   // ---- tab 1 ----
   $("tiles1").innerHTML = `
-    <div class="tile"><div class="k">Surplus today <span class="tag hyp">hypothetical</span></div><div class="v">${chf(M.surplus0, false)}</div><div class="s">Bonds ${chf(E.sum(inp.A), false)} minus promises ${chf(E.sum(inp.L), false)}.</div></div>
+    <div class="tile"><div class="k">Surplus today <span class="tag hyp">hypothetical</span></div><div class="v">${chf(M.surplus0, false)}</div><div class="s">What the bonds are worth today (${chf(E.sum(inp.A), false)}) minus what the promises are worth today (${chf(E.sum(inp.L), false)}), both discounted at today's SNB curve, like a net present value. It is what would remain after paying all the promises.</div></div>
     <div class="tile hl"><div class="k">If rates move like "${esc(nmMain)}" ${tagOf(inp.main)}</div><div class="v">${chf(uMain.exact)}</div><div class="s">${pct(uMain.exact)} of the surplus, no hedge. Duration-only would say ${chf(uMain.durationOnly)}.</div></div>
     <div class="tile hl"><div class="k">If rates move like "${esc(nmAlt)}" ${tagOf(inp.alt)}</div><div class="v">${chf(uAlt.exact)}</div><div class="s">${pct(uAlt.exact)} of the surplus, no hedge. Duration-only would say ${chf(uAlt.durationOnly)}.</div></div>
     <div class="tile"><div class="k">Monthly risk <span class="tag calc">calculated</span></div><div class="v">${chf(U.risk, false)}</div><div class="s">In a typical month the surplus moves up or down by about this much (1 standard deviation), no hedge. Duration-only view: ${chf(M.riskDur(U.g), false)}.</div></div>`;
