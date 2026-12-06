@@ -55,6 +55,7 @@ table.bs input { width: 78px; padding: 3px 5px; text-align: right; }
 .sclist label.sci input { margin-top: 3px; }
 .sclist .top { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
 .sclist .num { font-weight: 700; white-space: nowrap; }
+.sclist .shape { font-size: 12px; margin-top: 2px; }
 .sclist .d { font-size: 12px; color: var(--text-secondary); }
 .sev { white-space: nowrap; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 8px; background: #f1f2f4; color: #444; margin-left: 4px; }
 .sev.worst { background: #fdecea; color: var(--bad); } .sev.gain { background: #edf7ee; color: var(--good); }
@@ -95,7 +96,7 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
     <h2>Decision inputs</h2>
     <label>1. Which way could rates move?</label>
     <div class="seg" id="dirSeg"><button data-d="fall" class="on">Rates fall ↓</button><button data-d="rise">Rates rise ↑</button></div>
-    <label>2. Which move do you want to protect against? <small>(ranked from worst to mildest for your balance sheet, no hedge)</small></label>
+    <label>2. Which move do you want to protect against? <small>(ranked from worst to mildest for your balance sheet, no hedge). Pick the shape that matches your view: the bars show how much each maturity moves, 1y on the left to 30y on the right.</small></label>
     <div class="sclist" id="scList"></div>
     <div id="customBox" style="display:none">
       <label>Custom move <small>(bp, same at every maturity)</small></label>
@@ -240,14 +241,27 @@ const cls = (v) => (v < -0.05 ? "neg" : v > 0.05 ? "pos" : "");
 const DIRS = { fall: ["A", "2008", "2015"], rise: ["B", "2022"] };
 const NAME = { A: "2019 shape (A)", "2008": "2008 crisis", "2015": "2015 negative rates", B: "SNB hikes (B)", "2022": "2022 inflation shock", custom: "Custom move" };
 const DESC = {
-  A: "Long rates fall most, SNB stays at 0%. Same move as Dec 2018 to Aug 2019 (record lows), replayed from today.",
-  "2008": "Short rates fall most: the SNB cuts in a crisis. Real move of Jun to Dec 2008.",
-  "2015": "All rates fall by about the same amount. Real move of Nov 2014 to Jan 2015 (negative rates, end of EUR/CHF floor).",
-  B: "About 3 SNB hikes: all rates rise, 1-year +75 bp (shape of Aug to Dec 2022). Hypothetical, priced partly by markets for 2027.",
-  "2022": "All rates rise, long rates most. Real move of Dec 2021 to Jun 2022 (inflation shock).",
+  A: "SNB stays at 0%. Same move as Dec 2018 to Aug 2019 (record lows, investors rush into safe long bonds), replayed from today.",
+  "2008": "The SNB cuts its rate in a crisis. Real move of Jun to Dec 2008.",
+  "2015": "Real move of Nov 2014 to Jan 2015 (negative rates, end of EUR/CHF floor).",
+  B: "About 3 SNB hikes, 1-year +75 bp (shape of Aug to Dec 2022). Partly priced by markets for 2027.",
+  "2022": "Real move of Dec 2021 to Jun 2022 (inflation shock).",
   custom: "Same move at every maturity, size typed below.",
 };
 let dir = "fall";
+const SHAPE = { A: "long rates fall most", "2008": "short rates fall most", "2015": "all rates fall about the same",
+  B: "all rates rise about the same", "2022": "long rates rise most" };
+function miniMove(dy) {
+  // small bar chart of the move at each maturity (bp), same scale for every scenario
+  const W = 200, H = 40, allNeg = dy.every((v) => v <= 0), allPos = dy.every((v) => v >= 0);
+  const mid = allNeg ? 1 : allPos ? H - 1 : H / 2, sc = (allNeg || allPos ? H - 2 : H / 2 - 1) / 200, bw = W / 12;
+  let s = `<line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="#c8cdd4"/>`;
+  dy.forEach((v, i) => {
+    const h = Math.min(Math.abs(v), 200) * sc, y = v < 0 ? mid : mid - h;
+    s += `<rect x="${i * bw + 1}" y="${y}" width="${bw - 2}" height="${Math.max(h, 0.5)}" rx="1.5" fill="${v < 0 ? "#257de0" : "#f47230"}" data-tip="${E.MAT_LABEL[i]}: ${fmt(v, 0)} bp"/>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block;margin:4px 0 2px">${s}</svg>`;
+}
 function fillAlt() {
   const other = dir === "fall" ? "rise" : "fall";
   $("scAlt").innerHTML = DIRS[other].map((k) => `<option value="${k}">${NAME[k]} [${SC[k].kind}]</option>`).join("");
@@ -282,7 +296,7 @@ function renderList(A, L) {
   const cur = $("scMain").value;
   $("scList").innerHTML = keys.map((k) => {
     const [sv, sc] = sevName(k);
-    return `<label class="sci ${cur === k ? "on" : ""}"><input type="radio" name="sc" value="${k}" ${cur === k ? "checked" : ""}><div style="flex:1"><div class="top"><span><b>${NAME[k]}</b>${sv ? `<span class="sev ${sc}">${sv}</span>` : ""}</span><span class="num">${ex ? fmt(ex[k], 0) + "m" : ""}</span></div><div class="d">${DESC[k]} <span class="tag ${SC[k].kind === "observed" ? "obs" : "hyp"}">${SC[k].kind}</span></div></div></label>`;
+    return `<label class="sci ${cur === k ? "on" : ""}"><input type="radio" name="sc" value="${k}" ${cur === k ? "checked" : ""}><div style="flex:1"><div class="top"><span><b>${NAME[k]}</b>${sv ? `<span class="sev ${sc}">${sv}</span>` : ""}</span><span class="num">${ex ? fmt(ex[k], 0) + "m" : ""}</span></div><div class="shape">Shape: <b>${SHAPE[k]}</b> · 2y ${fmt(SC[k].dy[1], 0)}, 10y ${fmt(SC[k].dy[9], 0)}, 30y ${fmt(SC[k].dy[11], 0)} bp</div>${miniMove(SC[k].dy)}<div class="d">${DESC[k]} <span class="tag ${SC[k].kind === "observed" ? "obs" : "hyp"}">${SC[k].kind}</span></div></div></label>`;
   }).join("") + (ex && keys.every((k) => ex[k] >= 0) ? `<div class="note" style="color:#1d6b28">For this balance sheet, every move in this direction is a gain: there is nothing to protect against here. Protection matters if rates move the other way.</div>` : "") + `<label class="sci ${cur === "custom" ? "on" : ""}"><input type="radio" name="sc" value="custom" ${cur === "custom" ? "checked" : ""}><div style="flex:1"><div class="top"><b>Custom move</b></div><div class="d">${DESC.custom} <span class="tag hyp">hypothetical</span></div></div></label>`;
 }
 $("hedge").innerHTML = Object.entries(E.HEDGES).map(([k, h]) => `<option value="${k}">${h.label}</option>`).join("");
