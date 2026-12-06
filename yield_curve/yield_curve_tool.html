@@ -81,6 +81,7 @@ th { font-weight: 700; vertical-align: bottom; }
 .tw { overflow-x: auto; }
 table.bs { max-width: 900px; }
 .seg.small { margin: 6px 0 12px; } .seg.small button { font-size: 14px; padding: 9px 12px; }
+.howto ol { padding-left: 20px; margin: 6px 0; } .howto li { margin: 4px 0; } .howto p { margin: 6px 0; }
 .exnote:empty { display: none; } .exnote { margin: 10px 0 0; font-size: 14px; color: var(--text-secondary); }
 p.intro { margin: 0 0 6px; } ul.intro { margin: 0 0 8px; padding-left: 22px; } ul.intro li { margin: 2px 0; }
 .setup { background: #f1f3f6; border-radius: 10px; padding: 14px 16px; margin: 12px 0 14px; border-bottom: 2px dashed #b9c0ca; }
@@ -189,18 +190,6 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
         <div class="msgs" id="bsMsgs"></div>
       </div></div>
 
-    <div class="step" data-s="5"><div class="head"><div class="num">5</div><div><div class="q">How do you want to hedge?</div><div class="sum"></div></div><button class="btn chg">Change</button></div>
-      <div class="body">
-        <div class="cards" id="hedgeList"></div>
-        <p style="margin:14px 0 4px"><b>How much of this hedge? <span id="ratioOut">100%</span></b> <small>(0% = no protection, 100% = the full hedge, up to 200%)</small></p>
-        <input type="range" id="ratio" min="0" max="200" step="5" value="100">
-        <details class="adv"><summary>Advanced: history window for the PCA (standard: full 1998-2026)</summary>
-          <p class="note">Which past months define the "typical" movements and the monthly risk. Leave it on the full period unless you want to test robustness.</p>
-          <select id="win"></select>
-          <span id="winCustom" style="display:none"> From <input type="month" id="winA" value="2008-01" min="1998-01" max="2026-11"> to <input type="month" id="winB" value="2021-12" min="1998-01" max="2026-11"></span>
-        </details>
-      </div></div>
-
     <div class="msgs" id="msgs"></div>
     <div class="genrow">
       <button class="btn primary big" id="generate" disabled>Generate scenario</button>
@@ -212,7 +201,7 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
   <div id="results" style="display:none">
   <div class="tabs" id="tabs">
     <button data-t="t1" class="on">1 · What happens to the surplus</button>
-    <button data-t="t2">2 · The hedge decision</button>
+    <button data-t="t2">2 · Choose your hedge</button>
     <button data-t="t3">3 · Risk and the 3 movements</button>
     <button data-t="t4">4 · Validation</button>
     <button data-t="t5">How it works</button>
@@ -237,6 +226,30 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
 
   <section class="tab" id="t2">
     <div class="story" id="story2"></div>
+    <div class="grid2" style="margin-bottom:16px">
+    <div class="panel"><h2>Compare the hedges (each at 100%)</h2><div id="hedgeCmp"></div>
+      <p class="note">Exact change in the surplus with each full hedge, in your two moves. "Bonds traded" = total value of the bonds sold and bought (one-way for a switch).</p></div>
+    <div class="panel howto"><h2>How to choose</h2>
+      <p>A hedge means changing your bonds so that the move you fear hurts less. Read the table with three questions:</p>
+      <ol>
+        <li><b>Does it protect?</b> Column of the move you protect against: the closer to zero, the better.</li>
+        <li><b>What does it cost?</b> Column of the other move: how much of the gain you would have made is left. Protection always gives some of it up.</li>
+        <li><b>How much work?</b> Bonds traded: more trading means more transaction costs. Monthly risk: lower means a steadier surplus.</li>
+      </ol>
+      <p><b>Rule of thumb:</b> pick the hedge that brings the first column close to zero with the least trading. A hedge that trades a lot and still loses (often duration-matching into 10y) is the example of why "duration alone" is not enough.</p>
+      <p><b>Then the slider: how much of it?</b> 100% locks the surplus in both moves. Less than 100% keeps part of the risk and part of the gain. It depends on your view: the more sure you are that the feared move happens, the closer to 100%.</p>
+    </div></div>
+    <div class="panel hedgepick" style="margin-bottom:16px"><h2>Choose your hedge</h2>
+        <div class="cards" id="hedgeList"></div>
+        <p style="margin:14px 0 4px"><b>How much of this hedge? <span id="ratioOut">100%</span></b> <small>(0% = no protection, 100% = the full hedge, up to 200%)</small></p>
+        <input type="range" id="ratio" min="0" max="200" step="5" value="100">
+        <details class="adv"><summary>Advanced: history window for the PCA (standard: full 1998-2026)</summary>
+          <p class="note">Which past months define the "typical" movements and the monthly risk. Leave it on the full period unless you want to test robustness.</p>
+          <select id="win"></select>
+          <span id="winCustom" style="display:none"> From <input type="month" id="winA" value="2008-01" min="1998-01" max="2026-11"> to <input type="month" id="winB" value="2021-12" min="1998-01" max="2026-11"></span>
+        </details>
+      
+    </div>
     <div class="tiles" id="tiles2"></div>
     <div class="grid2" style="margin-top:16px">
       <div class="panel"><h2>The decision: protection in one move vs gain given up in the other</h2><div id="legTrade" class="legend"></div><div class="chart" id="chTrade"></div>
@@ -275,8 +288,8 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
       <h2>What each step does</h2>
       <ul>
         <li><b>Steps 2 to 4, direction, protected move and other direction</b>: the curve move applied instantly to today's curve. Observed: real moves from 2019, 2015, 2008, 2022. Hypothetical: A (2019 shape replayed, SNB at 0%) and B (about three SNB hikes: Aug-Dec 2022 shape scaled to +75 bp at 1 year). Custom: same move at every maturity.</li>
-        <li><b>Step 5, hedge</b>: which Confederation bonds the insurer trades. <b>Hedge ratio</b>: how much of that hedge is done (100% = the full hedge).</li>
-        <li><b>History window</b> (step 5, advanced): which past months define the covariance matrix and the 3 movements (risk and hedges H1-H3 depend on it; scenario replays do not).</li>
+        <li><b>Tab 2, choose your hedge</b> (after generating): which Confederation bonds the insurer trades. <b>Hedge ratio</b>: how much of that hedge is done (100% = the full hedge).</li>
+        <li><b>History window</b> (tab 2, advanced): which past months define the covariance matrix and the 3 movements (risk and hedges H1-H3 depend on it; scenario replays do not).</li>
         <li><b>Step 1, positions</b>: the insurer's bonds and promises by maturity. A maturity can be switched off with its checkbox.</li><li><b>Generate scenario</b>: saves the choices as Scenario 1, 2, ... at the top. Edit reopens the steps; Confirm changes updates that scenario</li>
       </ul>
       <h2>The method in five lines</h2>
@@ -1134,7 +1147,7 @@ const gv = (n) => (n == null || Number.isNaN(n) ? "" : grp(n));
 function syncPct(s) { if (s.mode === "pct") { s.A = s.pA.map((p) => (s.totA * p) / 100); s.L = s.pL.map((p) => (s.totL * p) / 100); } }
 const pctSum = (s, arr) => E.sum(arr.map((p, i) => (s.on[i] ? p || 0 : 0)));
 const fmtP = (p) => (p == null || Number.isNaN(p) ? "" : String(Math.round(p * 100) / 100));
-const freshState = () => ({ dir: null, main: null, alt: null, custom: -50, ...emptyPortfolio(), mode: "pct", hedge: null, ratio: 100, win: "full", winA: "2008-01", winB: "2021-12" });
+const freshState = () => ({ dir: null, main: null, alt: null, custom: -50, ...emptyPortfolio(), mode: "pct", hedge: "none", ratio: 100, win: "full", winA: "2008-01", winB: "2021-12" });
 let st = freshState();
 let done = {};
 let stepOpen = 4;
@@ -1164,7 +1177,7 @@ const other = (d) => (d === "fall" ? "rise" : "fall");
 // ---------- wizard rendering ----------
 const STEP_NAMES = ["Direction", "Move to protect against", "Other direction", "Portfolio", "Hedge"];
 // display order: portfolio first, then direction, protected move, other direction, hedge
-const ORDER = [4, 1, 2, 3, 5];
+const ORDER = [4, 1, 2, 3];
 function nextOpen(k) {
   for (const j of ORDER.slice(ORDER.indexOf(k) + 1)) if (!done[j]) return j;
   for (const j of ORDER) if (!done[j]) return j;
@@ -1227,15 +1240,10 @@ function renderWizard() {
     $("altList").innerHTML = keys.map((k) => card("alt", k, st.alt, sevOf(keys))).join("");
   }
   if (stepOpen === 4) renderBS();
-  if (stepOpen === 5) {
-    $("hedgeList").innerHTML = Object.entries(E.HEDGES).map(([k, h]) => `<label class="card ${st.hedge === k ? "on" : ""}"><input type="radio" name="hedge" value="${k}" ${st.hedge === k ? "checked" : ""}><div style="flex:1"><div class="ttl">${h.label}</div><div class="d">${HEDGE_DESC[k]}</div></div></label>`).join("");
-    $("ratio").value = st.ratio; $("ratioOut").textContent = st.ratio + "%";
-    $("win").value = st.win; $("winCustom").style.display = st.win === "custom" ? "" : "none";
-  }
-  const all = [1, 2, 3, 4, 5].every((k) => done[k]);
+  const all = [1, 2, 3, 4].every((k) => done[k]);
   $("generate").disabled = !all;
   $("generate").textContent = editing >= 0 ? "Confirm changes" : "Generate scenario";
-  $("genHint").textContent = all ? "" : "Answer the 5 questions to generate the scenario.";
+  $("genHint").textContent = all ? "" : "Answer the 4 questions to generate the scenario. You choose the hedge after seeing the results.";
   $("cancelEdit").style.display = saved.length ? "" : "none";
   $("wizTitle").textContent = editing >= 0 ? `Edit ${saved[editing].name}` : `Build Scenario ${saved.length + 1}`;
 }
@@ -1335,12 +1343,14 @@ $("srcPick").addEventListener("click", (ev) => {
   Object.assign(st, b.dataset.v === "ex" ? examplePortfolio() : emptyPortfolio(), { src: b.dataset.v });
   $("bsMsgs").innerHTML = ""; renderBS();
 });
-$("hedgeList").addEventListener("change", (ev) => { if (ev.target.name === "hedge") { st.hedge = ev.target.value; done[5] = true; renderWizard(); } });
-$("ratio").addEventListener("input", () => { st.ratio = Number($("ratio").value); $("ratioOut").textContent = st.ratio + "%"; });
+const cur = () => saved[active].st;
+function rerender() { renderBar(); render(inputsOf(cur()), saved[active]); }
+$("hedgeList").addEventListener("change", (ev) => { if (ev.target.name === "hedge") { cur().hedge = ev.target.value; rerender(); } });
+$("ratio").addEventListener("input", () => { cur().ratio = Number($("ratio").value); $("ratioOut").textContent = cur().ratio + "%"; rerender(); });
 $("win").innerHTML = Object.entries(E.WINDOWS).map(([k, w]) => `<option value="${k}">${w.label}${k === "full" ? " (standard)" : ""}</option>`).join("") + `<option value="custom">Custom months</option>`;
-$("win").addEventListener("change", () => { st.win = $("win").value; $("winCustom").style.display = st.win === "custom" ? "" : "none"; });
-$("winA").addEventListener("input", () => (st.winA = $("winA").value));
-$("winB").addEventListener("input", () => (st.winB = $("winB").value));
+$("win").addEventListener("change", () => { cur().win = $("win").value; $("winCustom").style.display = cur().win === "custom" ? "" : "none"; rerender(); });
+$("winA").addEventListener("change", () => { cur().winA = $("winA").value; if (cur().winA <= cur().winB) rerender(); });
+$("winB").addEventListener("change", () => { cur().winB = $("winB").value; if (cur().winA <= cur().winB) rerender(); });
 
 document.querySelectorAll(".next").forEach((b) => b.addEventListener("click", () => tryNext(Number(b.dataset.next))));
 document.querySelector('[data-next="4"]').addEventListener("click", () => tryNext(4));
@@ -1453,10 +1463,10 @@ function render(inp, s) {
   $("story1").innerHTML = `${warn ? `<div class="msgs">${warn}</div>` : ""}<h2 style="margin:0 0 4px">${s.name}: what happens to the insurer's surplus</h2>
     <div>Change in the surplus in CHF, and in % of today's surplus of ${chf(M.surplus0, false)}.</div>
     <div class="tw"><table style="margin-top:8px"><thead><tr><th></th><th style="text-align:left">Move</th><th>Duration-only says</th><th>Our tool, no hedge</th><th>Our tool, with your hedge (${hedgeOn ? E.HEDGES[inp.hedge].label.split(":")[0] + " at " + ratioTxt : "none"})</th></tr></thead><tbody>
-    <tr><td>The move you protect against</td><td style="text-align:left">${esc(nmMain)}</td>${cell(uMain.durationOnly)}${cell(uMain.exact)}${hedgeOn ? cell(rMain.exact) : "<td>no hedge chosen</td>"}</tr>
-    <tr><td>If rates go the other way</td><td style="text-align:left">${esc(nmAlt)}</td>${cell(uAlt.durationOnly)}${cell(uAlt.exact)}${hedgeOn ? cell(rAlt.exact) : "<td>no hedge chosen</td>"}</tr>
+    <tr><td>The move you protect against</td><td style="text-align:left">${esc(nmMain)}</td>${cell(uMain.durationOnly)}${cell(uMain.exact)}${hedgeOn ? cell(rMain.exact) : "<td>none yet: choose one in tab 2</td>"}</tr>
+    <tr><td>If rates go the other way</td><td style="text-align:left">${esc(nmAlt)}</td>${cell(uAlt.durationOnly)}${cell(uAlt.exact)}${hedgeOn ? cell(rAlt.exact) : "<td>none yet: choose one in tab 2</td>"}</tr>
     </tbody></table></div>`;
-  $("story2").innerHTML = `<b>The decision.</b> Protection is not free: what the hedge saves in the move you protect against, it gives up if rates go the other way. The chart below shows every hedge ratio from 0% to 200%; to try another one, click "Edit ${s.name}" at the top.`;
+  $("story2").innerHTML = `<b>The decision.</b> Protection is not free: what the hedge saves in the move you protect against, it gives up if rates go the other way. First compare the hedges, then pick one and how much of it to do: all numbers on this page and in tab 1 update. The choice is saved in ${s.name}.`;
 
   // ---- tab 1 ----
   $("tiles1").innerHTML = `
@@ -1484,6 +1494,20 @@ function render(inp, s) {
     allKeys.map((k) => {
       const u = U.impact(SC[k].dy).exact, h = H.impact(SC[k].dy).exact, b = U.impact(SC[k].dy).bondsAloneExact;
       return [NAME[k], SC[k].kind, { v: chf(u), c: cls(u) }, { v: hedgeOn ? chf(h) : "–", c: hedgeOn ? cls(h) : "" }, { v: chf(b), c: cls(b) }];
+    }));
+
+  // ---- tab 2: hedge choice ----
+  const sst = s.st;
+  $("hedgeList").innerHTML = Object.entries(E.HEDGES).map(([k, h]) => `<label class="card ${sst.hedge === k ? "on" : ""}"><input type="radio" name="hedge" value="${k}" ${sst.hedge === k ? "checked" : ""}><div style="flex:1"><div class="ttl">${h.label}</div><div class="d">${HEDGE_DESC[k]}</div></div></label>`).join("");
+  $("ratio").value = sst.ratio; $("ratioOut").textContent = sst.ratio + "%";
+  $("win").value = sst.win; $("winCustom").style.display = sst.win === "custom" ? "" : "none";
+  table("hedgeCmp", ["Hedge", `If "${esc(nmMain)}"`, `If "${esc(nmAlt)}"`, "Monthly risk", "Bonds traded"],
+    Object.entries(E.HEDGES).map(([k, h]) => {
+      const m = E.buildModel(D, { ...inp, hedge: k, ratio: 1 });
+      const a = m.hedged.impact(inp.main.dy).exact, b = m.hedged.impact(inp.alt.dy).exact;
+      const trd = E.sum(Object.values(m.trades).map((x) => Math.abs(x)));
+      const nm = h.label.replace("Duration-matching: switch", "Duration →").replace(/\s*\(.*$/, "").replace(/^Duration → 1-5y → /, "Duration-matching → ");
+      return [k === sst.hedge ? `<b>${esc(nm)}</b> ✓` : esc(nm), { v: chf(a), c: cls(a) }, { v: chf(b), c: cls(b) }, chf(m.hedged.risk, false), chf(trd, false)];
     }));
 
   // ---- tab 2 ----
