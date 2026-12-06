@@ -82,6 +82,10 @@ th { font-weight: 700; vertical-align: bottom; }
 table.bs { max-width: 900px; }
 .seg.small { margin: 6px 0 12px; } .seg.small button { font-size: 14px; padding: 9px 12px; }
 .howto ol { padding-left: 20px; margin: 6px 0; } .howto li { margin: 4px 0; } .howto p { margin: 6px 0; }
+h2.part { font-size: 22px; margin: 28px 0 12px; padding-top: 14px; border-top: 2px solid var(--border); } h2.part:first-child { margin-top: 4px; border-top: 0; padding-top: 0; }
+h2.part .sub { font-size: 14px; font-weight: 400; color: var(--text-secondary); margin-left: 8px; }
+.suggest { background: #eef7ee; border: 2px solid #1a7f37; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
+.suggest .k { font-size: 18px; margin-bottom: 4px; } .suggest .s { font-size: 13px; color: var(--text-secondary); margin-top: 6px; } .suggest .btn { margin-top: 10px; }
 .exnote:empty { display: none; } .exnote { margin: 10px 0 0; font-size: 14px; color: var(--text-secondary); }
 p.intro { margin: 0 0 6px; } ul.intro { margin: 0 0 8px; padding-left: 22px; } ul.intro li { margin: 2px 0; }
 .setup { background: #f1f3f6; border-radius: 10px; padding: 14px 16px; margin: 12px 0 14px; border-bottom: 2px dashed #b9c0ca; }
@@ -200,14 +204,14 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
 
   <div id="results" style="display:none">
   <div class="tabs" id="tabs">
-    <button data-t="t1" class="on">1 · What happens to the surplus</button>
-    <button data-t="t2">2 · Choose your hedge</button>
-    <button data-t="t3">3 · Risk and the 3 movements</button>
-    <button data-t="t4">4 · Validation</button>
+    <button data-t="t1" class="on">1 · Result and hedge</button>
+    <button data-t="t3">2 · Risk and the 3 movements</button>
+    <button data-t="t4">3 · Validation</button>
     <button data-t="t5">How it works</button>
   </div>
 
   <section class="tab on" id="t1">
+    <h2 class="part">Part 1 · Without a hedge <span class="sub">your starting point: these numbers do not change when you pick a hedge</span></h2>
     <div class="story" id="story1"></div>
     <div class="tiles" id="tiles1"></div>
     <div class="grid2" style="margin-top:16px">
@@ -219,15 +223,13 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
     <div class="grid2">
       <div class="panel"><h2>Where the change comes from: the 3 movements <span class="tag calc">Calculated</span></h2><div id="legParts" class="legend"></div><div class="chart" id="chParts"></div>
         <p class="note">Chart in CHF million. First-order change split into level, slope, curvature and the 9 remaining movements: e<sub>k</sub> · f<sub>k</sub>, with e = Vᵀg (exposure) and f = VᵀΔy (size of each movement in the scenario). The parts add up exactly to the first-order total.</p></div>
-      <div class="panel"><h2>All moves at a glance <span class="tag calc">Calculated</span></h2><div id="tblAll"></div>
-        <p class="note">Exact change in surplus, with and without your hedge. "Bonds alone" is what a view that ignores the promises would report.</p></div>
+      <div class="panel"><h2>All moves at a glance, no hedge <span class="tag calc">Calculated</span></h2><div id="tblAll0"></div>
+        <p class="note">Exact change in surplus for every move in the menu. "Bonds alone" is what a view that ignores the promises would report.</p></div>
     </div>
-  </section>
-
-  <section class="tab" id="t2">
-    <div class="story" id="story2"></div>
+    <h2 class="part">Part 2 · Compare the hedges</h2>
+    <div class="suggest" id="suggest"></div>
     <div class="grid2" style="margin-bottom:16px">
-    <div class="panel"><h2>Compare the hedges (each at 100%)</h2><div id="hedgeCmp"></div>
+    <div class="panel"><h2>The hedges side by side (each at 100%)</h2><div id="legHedges" class="legend"></div><div class="chart" id="chHedges"></div><div id="hedgeCmp"></div>
       <p class="note">Exact change in the surplus with each full hedge, in your two moves. "Bonds traded" = total value of the bonds sold and bought (one-way for a switch).</p></div>
     <div class="panel howto"><h2>How to choose</h2>
       <p>A hedge means changing your bonds so that the move you fear hurts less. Read the table with three questions:</p>
@@ -239,6 +241,8 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
       <p><b>Rule of thumb:</b> pick the hedge that brings the first column close to zero with the least trading. A hedge that trades a lot and still loses (often duration-matching into 10y) is the example of why "duration alone" is not enough.</p>
       <p><b>Then the slider: how much of it?</b> 100% locks the surplus in both moves. Less than 100% keeps part of the risk and part of the gain. It depends on your view: the more sure you are that the feared move happens, the closer to 100%.</p>
     </div></div>
+    <h2 class="part">Part 3 · Your hedge <span class="sub">pick one below: everything in this part updates</span></h2>
+    <div class="story" id="story2"></div>
     <div class="panel hedgepick" style="margin-bottom:16px"><h2>Choose your hedge</h2>
         <div class="cards" id="hedgeList"></div>
         <p style="margin:14px 0 4px"><b>How much of this hedge? <span id="ratioOut">100%</span></b> <small>(0% = no protection, 100% = the full hedge, up to 200%)</small></p>
@@ -257,7 +261,10 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
       <div class="panel"><h2>The trades <span class="tag hyp">Hypothetical</span></h2><div id="tblTrades"></div>
         <h3>Exposure to each movement after the hedge</h3><div id="tblExpo"></div>
         <p class="note">H1, H2, H3 solve the square linear system V<sub>k</sub>ᵀU·n = −V<sub>k</sub>ᵀg for the first k movements (1×1, 2×2, 3×3). Duration-matching only sets the total DV01 gap to zero, so it does not say which maturity to use.</p></div>
+
     </div>
+    <div class="panel" style="margin-top:16px"><h2>All moves at a glance, with your hedge <span class="tag calc">Calculated</span></h2><div id="tblAll"></div>
+      <p class="note">Exact change in surplus for every move in the menu, without and with your hedge.</p></div>
   </section>
 
   <section class="tab" id="t3">
@@ -288,8 +295,8 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
       <h2>What each step does</h2>
       <ul>
         <li><b>Steps 2 to 4, direction, protected move and other direction</b>: the curve move applied instantly to today's curve. Observed: real moves from 2019, 2015, 2008, 2022. Hypothetical: A (2019 shape replayed, SNB at 0%) and B (about three SNB hikes: Aug-Dec 2022 shape scaled to +75 bp at 1 year). Custom: same move at every maturity.</li>
-        <li><b>Tab 2, choose your hedge</b> (after generating): which Confederation bonds the insurer trades. <b>Hedge ratio</b>: how much of that hedge is done (100% = the full hedge).</li>
-        <li><b>History window</b> (tab 2, advanced): which past months define the covariance matrix and the 3 movements (risk and hedges H1-H3 depend on it; scenario replays do not).</li>
+        <li><b>Choosing the hedge</b> (tab 1, Part 3, after generating): which Confederation bonds the insurer trades. <b>Hedge ratio</b>: how much of that hedge is done (100% = the full hedge).</li>
+        <li><b>History window</b> (tab 1, Part 3, advanced): which past months define the covariance matrix and the 3 movements (risk and hedges H1-H3 depend on it; scenario replays do not).</li>
         <li><b>Step 1, positions</b>: the insurer's bonds and promises by maturity. A maturity can be switched off with its checkbox.</li><li><b>Generate scenario</b>: saves the choices as Scenario 1, 2, ... at the top. Edit reopens the steps; Confirm changes updates that scenario</li>
       </ul>
       <h2>The method in five lines</h2>
@@ -1462,18 +1469,18 @@ function render(inp, s) {
   const cell = (v) => `<td class="${cls(v)}"><b>${chf(v)}</b> (${pct(v)})</td>`;
   $("story1").innerHTML = `${warn ? `<div class="msgs">${warn}</div>` : ""}<h2 style="margin:0 0 4px">${s.name}: what happens to the insurer's surplus</h2>
     <div>Change in the surplus in CHF, and in % of today's surplus of ${chf(M.surplus0, false)}.</div>
-    <div class="tw"><table style="margin-top:8px"><thead><tr><th></th><th style="text-align:left">Move</th><th>Duration-only says</th><th>Our tool, no hedge</th><th>Our tool, with your hedge (${hedgeOn ? E.HEDGES[inp.hedge].label.split(":")[0] + " at " + ratioTxt : "none"})</th></tr></thead><tbody>
-    <tr><td>The move you protect against</td><td style="text-align:left">${esc(nmMain)}</td>${cell(uMain.durationOnly)}${cell(uMain.exact)}${hedgeOn ? cell(rMain.exact) : "<td>none yet: choose one in tab 2</td>"}</tr>
-    <tr><td>If rates go the other way</td><td style="text-align:left">${esc(nmAlt)}</td>${cell(uAlt.durationOnly)}${cell(uAlt.exact)}${hedgeOn ? cell(rAlt.exact) : "<td>none yet: choose one in tab 2</td>"}</tr>
+    <div class="tw"><table style="margin-top:8px"><thead><tr><th></th><th style="text-align:left">Move</th><th>Duration-only says</th><th>Our tool (exact)</th></tr></thead><tbody>
+    <tr><td>The move you protect against</td><td style="text-align:left">${esc(nmMain)}</td>${cell(uMain.durationOnly)}${cell(uMain.exact)}</tr>
+    <tr><td>If rates go the other way</td><td style="text-align:left">${esc(nmAlt)}</td>${cell(uAlt.durationOnly)}${cell(uAlt.exact)}</tr>
     </tbody></table></div>`;
-  $("story2").innerHTML = `<b>The decision.</b> Protection is not free: what the hedge saves in the move you protect against, it gives up if rates go the other way. First compare the hedges, then pick one and how much of it to do: all numbers on this page and in tab 1 update. The choice is saved in ${s.name}.`;
+  $("story2").innerHTML = `<b>The decision.</b> Protection is not free: what the hedge saves in the move you protect against, it gives up if rates go the other way. Pick a hedge and how much of it to do: the numbers and charts below update, and the choice is saved in ${s.name}.`;
 
   // ---- tab 1 ----
   $("tiles1").innerHTML = `
     <div class="tile"><div class="k">Surplus today <span class="tag hyp">hypothetical</span></div><div class="v">${chf(M.surplus0, false)}</div><div class="s">Bonds ${chf(E.sum(inp.A), false)} minus promises ${chf(E.sum(inp.L), false)}.</div></div>
-    <div class="tile hl"><div class="k">If rates move like "${esc(nmMain)}" ${tagOf(inp.main)}</div><div class="v">${chf(rMain.exact)}</div><div class="s">${pct(rMain.exact)} of the surplus, ${hedgeOn ? "with your hedge" : "no hedge"}. Duration-only would say ${chf(rMain.durationOnly)}.</div></div>
-    <div class="tile hl"><div class="k">If rates move like "${esc(nmAlt)}" ${tagOf(inp.alt)}</div><div class="v">${chf(rAlt.exact)}</div><div class="s">${pct(rAlt.exact)} of the surplus, ${hedgeOn ? "with your hedge" : "no hedge"}. Duration-only would say ${chf(rAlt.durationOnly)}.</div></div>
-    <div class="tile"><div class="k">Monthly risk ${hedgeOn ? "with your hedge" : ""} <span class="tag calc">calculated</span></div><div class="v">${chf(H.risk, false)}</div><div class="s">In a typical month the surplus moves up or down by about this much (1 standard deviation). Duration-only view: ${chf(M.riskDur(H.g), false)}.</div></div>`;
+    <div class="tile hl"><div class="k">If rates move like "${esc(nmMain)}" ${tagOf(inp.main)}</div><div class="v">${chf(uMain.exact)}</div><div class="s">${pct(uMain.exact)} of the surplus, no hedge. Duration-only would say ${chf(uMain.durationOnly)}.</div></div>
+    <div class="tile hl"><div class="k">If rates move like "${esc(nmAlt)}" ${tagOf(inp.alt)}</div><div class="v">${chf(uAlt.exact)}</div><div class="s">${pct(uAlt.exact)} of the surplus, no hedge. Duration-only would say ${chf(uAlt.durationOnly)}.</div></div>
+    <div class="tile"><div class="k">Monthly risk <span class="tag calc">calculated</span></div><div class="v">${chf(U.risk, false)}</div><div class="s">In a typical month the surplus moves up or down by about this much (1 standard deviation), no hedge. Duration-only view: ${chf(M.riskDur(U.g), false)}.</div></div>`;
 
   legend("legCurve", [["Today (30 Nov 2026)", COLORS.ink, 1], [nmMain, COLORS.s1, 1], [nmAlt, COLORS.s2, 1]]);
   lineChart("chCurve", { x: E.T, xLabels: E.MAT_LABEL.map((m, i) => ([0, 1, 4, 9, 10, 11].includes(i) ? m : "")), xTitle: "Maturity (years)", yLabel: "Spot rate (%)",
@@ -1482,18 +1489,23 @@ function render(inp, s) {
       { name: nmAlt, color: COLORS.s2, values: rAlt.ynew.map((v) => v * 100) }] });
   legend("legWays", [["Duration-only", COLORS.s4], ["First-order (gradient)", COLORS.s1], ["Exact repricing", COLORS.s2]]);
   barChart("chWays", { groups: [nmMain, nmAlt], yLabel: "Change in surplus (CHF million)",
-    series: [{ name: "Duration-only", color: COLORS.s4, values: [rMain.durationOnly, rAlt.durationOnly], label: 1 },
-      { name: "First-order", color: COLORS.s1, values: [rMain.firstOrder, rAlt.firstOrder], label: 1 },
-      { name: "Exact", color: COLORS.s2, values: [rMain.exact, rAlt.exact], label: 1, outline: 1 }] });
+    series: [{ name: "Duration-only", color: COLORS.s4, values: [uMain.durationOnly, uAlt.durationOnly], label: 1 },
+      { name: "First-order", color: COLORS.s1, values: [uMain.firstOrder, uAlt.firstOrder], label: 1 },
+      { name: "Exact", color: COLORS.s2, values: [uMain.exact, uAlt.exact], label: 1, outline: 1 }] });
   legend("legParts", [["Level", COLORS.s1], ["Slope", COLORS.s2], ["Curvature", COLORS.s3], ["Rest (9 movements)", COLORS.s4]]);
   const pk = ["level", "slope", "curvature", "rest"];
-  barChart("chParts", { groups: [`${nmMain}\ntotal ${chf(rMain.firstOrder)}`, `${nmAlt}\ntotal ${chf(rAlt.firstOrder)}`], yLabel: "CHF million (first-order)",
-    series: pk.map((k, i) => ({ name: k[0].toUpperCase() + k.slice(1), color: [COLORS.s1, COLORS.s2, COLORS.s3, COLORS.s4][i], values: [rMain.parts[k], rAlt.parts[k]], label: 1 })) });
+  barChart("chParts", { groups: [`${nmMain}\ntotal ${chf(uMain.firstOrder)}`, `${nmAlt}\ntotal ${chf(uAlt.firstOrder)}`], yLabel: "CHF million (first-order)",
+    series: pk.map((k, i) => ({ name: k[0].toUpperCase() + k.slice(1), color: [COLORS.s1, COLORS.s2, COLORS.s3, COLORS.s4][i], values: [uMain.parts[k], uAlt.parts[k]], label: 1 })) });
   const allKeys = ["A", "2008", "2015", "2022", "B"];
-  table("tblAll", ["Move", "Type", "No hedge", hedgeOn ? `With your hedge (${ratioTxt})` : "With your hedge", "Bonds alone"],
+  table("tblAll0", ["Move", "Type", "No hedge", "Bonds alone"],
     allKeys.map((k) => {
-      const u = U.impact(SC[k].dy).exact, h = H.impact(SC[k].dy).exact, b = U.impact(SC[k].dy).bondsAloneExact;
-      return [NAME[k], SC[k].kind, { v: chf(u), c: cls(u) }, { v: hedgeOn ? chf(h) : "–", c: hedgeOn ? cls(h) : "" }, { v: chf(b), c: cls(b) }];
+      const u = U.impact(SC[k].dy).exact, b = U.impact(SC[k].dy).bondsAloneExact;
+      return [NAME[k], SC[k].kind, { v: chf(u), c: cls(u) }, { v: chf(b), c: cls(b) }];
+    }));
+  table("tblAll", ["Move", "Type", "No hedge", hedgeOn ? `With your hedge (${esc(E.HEDGES[inp.hedge].label.split(":")[0])} at ${ratioTxt})` : "With your hedge (none chosen)"],
+    allKeys.map((k) => {
+      const u = U.impact(SC[k].dy).exact, h = H.impact(SC[k].dy).exact;
+      return [NAME[k], SC[k].kind, { v: chf(u), c: cls(u) }, { v: hedgeOn ? chf(h) : "–", c: hedgeOn ? cls(h) : "" }];
     }));
 
   // ---- tab 2: hedge choice ----
@@ -1501,14 +1513,30 @@ function render(inp, s) {
   $("hedgeList").innerHTML = Object.entries(E.HEDGES).map(([k, h]) => `<label class="card ${sst.hedge === k ? "on" : ""}"><input type="radio" name="hedge" value="${k}" ${sst.hedge === k ? "checked" : ""}><div style="flex:1"><div class="ttl">${h.label}</div><div class="d">${HEDGE_DESC[k]}</div></div></label>`).join("");
   $("ratio").value = sst.ratio; $("ratioOut").textContent = sst.ratio + "%";
   $("win").value = sst.win; $("winCustom").style.display = sst.win === "custom" ? "" : "none";
+  const HC = Object.entries(E.HEDGES).map(([k, h]) => {
+    const m = E.buildModel(D, { ...inp, hedge: k, ratio: 1 });
+    const nm = h.label.replace("Duration-matching: switch", "Duration →").replace(/\s*\(.*$/, "").replace(/^Duration → 1-5y → /, "Duration-matching → ");
+    return { k, nm, a: m.hedged.impact(inp.main.dy).exact, b: m.hedged.impact(inp.alt.dy).exact, risk: m.hedged.risk, trd: E.sum(Object.values(m.trades).map((x) => Math.abs(x))) };
+  });
   table("hedgeCmp", ["Hedge", `If "${esc(nmMain)}"`, `If "${esc(nmAlt)}"`, "Monthly risk", "Bonds traded"],
-    Object.entries(E.HEDGES).map(([k, h]) => {
-      const m = E.buildModel(D, { ...inp, hedge: k, ratio: 1 });
-      const a = m.hedged.impact(inp.main.dy).exact, b = m.hedged.impact(inp.alt.dy).exact;
-      const trd = E.sum(Object.values(m.trades).map((x) => Math.abs(x)));
-      const nm = h.label.replace("Duration-matching: switch", "Duration →").replace(/\s*\(.*$/, "").replace(/^Duration → 1-5y → /, "Duration-matching → ");
-      return [k === sst.hedge ? `<b>${esc(nm)}</b> ✓` : esc(nm), { v: chf(a), c: cls(a) }, { v: chf(b), c: cls(b) }, chf(m.hedged.risk, false), chf(trd, false)];
-    }));
+    HC.map((r) => [r.k === sst.hedge ? `<b>${esc(r.nm)}</b> ✓` : esc(r.nm), { v: chf(r.a), c: cls(r.a) }, { v: chf(r.b), c: cls(r.b) }, chf(r.risk, false), chf(r.trd, false)]));
+  legend("legHedges", [[`If "${nmMain}"`, COLORS.s1], [`If "${nmAlt}"`, COLORS.s2]]);
+  barChart("chHedges", { groups: HC.map((r) => ({ none: "No hedge", dur10: "Duration\n→ 10y", dur30: "Duration\n→ 30y", H1: "H1\nlevel", H2: "H2\nlevel + slope", H3: "H3\nall 3" })[r.k] || r.nm), yLabel: "Change in surplus (CHF million)",
+    series: [{ name: `If "${nmMain}"`, color: COLORS.s1, values: HC.map((r) => r.a), label: 1 }, { name: `If "${nmAlt}"`, color: COLORS.s2, values: HC.map((r) => r.b), label: 1 }] });
+  // suggestion: fixed rule, shown with its reason
+  const loss0 = HC[0].a;
+  let sug, why;
+  if (loss0 >= 0) { sug = null; why = `The move you protect against ("${esc(nmMain)}") does not cause a loss for this portfolio, so no hedge is needed against it.`; }
+  else {
+    const ok = HC.slice(1).filter((r) => r.a >= 0.2 * loss0);
+    sug = ok.length ? ok.sort((x, y) => x.trd - y.trd)[0] : HC.slice(1).sort((x, y) => Math.abs(x.a) - Math.abs(y.a))[0];
+    why = ok.length ? `It removes ${fmtU(100 * (1 - sug.a / loss0), 0)}% of the loss in "${esc(nmMain)}" (${chf(loss0)} → ${chf(sug.a)}) with the least trading (${chf(sug.trd, false)}). If rates go the other way, your result becomes ${chf(sug.b)} instead of ${chf(HC[0].b)}.`
+      : `No hedge removes 80% of the loss; this one protects best: ${chf(loss0)} → ${chf(sug.a)}.`;
+  }
+  $("suggest").innerHTML = `<div class="k">Suggested hedge${sug ? `: <b>${esc(sug.nm)}</b>` : ": none"}</div><div>${why}</div>
+    <div class="s">Rule used: among the hedges that remove at least 80% of the loss in the move you protect against, the one that trades the fewest bonds. How much of it to do (the slider in Part 3) depends on your view on rates, so the tool does not choose it for you.</div>
+    ${sug && sug.k !== sst.hedge ? `<button class="btn primary" id="useSug" data-h="${sug.k}">Use this hedge</button>` : sug ? `<div class="s"><b>✓ This is your current hedge.</b></div>` : ""}`;
+  if ($("useSug")) $("useSug").addEventListener("click", (ev) => { cur().hedge = ev.target.dataset.h; rerender(); });
 
   // ---- tab 2 ----
   const traded = E.sum(Object.values(M.applied).map((x) => Math.abs(x)));
