@@ -105,6 +105,14 @@ details.gk > summary { cursor: pointer; padding: 14px 0; font-weight: 700; font-
 details.gk[open] { padding-bottom: 14px; } details.gk .sub { font-weight: 400; color: var(--text-secondary); font-size: 14px; }
 #progress .later { opacity: .45; }
 .warnbox { background: #fff4e5; border-left: 4px solid #d68a00; padding: 10px 12px; border-radius: 6px; margin-bottom: 10px; }
+.stepnav { position: sticky; top: 0; z-index: 20; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: var(--surface-0); padding: 10px 0; margin-bottom: 6px; border-bottom: 1px solid var(--border); }
+.stepnav button { border: 1px solid var(--border); background: #fff; border-radius: 20px; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 600; color: #5f6670; cursor: pointer; }
+.stepnav button.cur { background: var(--s2); border-color: var(--s2); color: #fff; }
+.stepnav button:disabled { opacity: .4; cursor: default; }
+.stepnav button.apply { margin-left: auto; background: #e6e9ee; color: #9aa1aa; border-color: #e6e9ee; }
+.stepnav button.apply:not(:disabled) { background: var(--navy); color: #fff; border-color: var(--navy); cursor: pointer; box-shadow: 0 0 0 3px #ffd7bf; }
+.balance { margin-top: 10px; padding: 10px 14px; background: #eef3f9; border-radius: 8px; }
+.balance .btn { margin-left: 8px; padding: 5px 10px; font-size: 14px; }
 .exnote:empty { display: none; } .exnote { margin: 10px 0 0; font-size: 14px; color: var(--text-secondary); }
 p.intro { margin: 0 0 6px; } ul.intro { margin: 0 0 8px; padding-left: 22px; } ul.intro li { margin: 2px 0; }
 .setup { background: #f1f3f6; border-radius: 10px; padding: 14px 16px; margin: 12px 0 14px; border-bottom: 2px dashed #b9c0ca; }
@@ -224,8 +232,13 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
   </section>
 
   <div id="results" style="display:none">
+  <div class="stepnav" id="stepnav">
+    <button data-go="edit" title="Change the answers of steps 1-4">✓ Steps 1-4 · Scenario ⚙︎</button>
+    <button data-go="decide">5 · Choose your hedge</button>
+    <button data-go="final">6 · Final results</button>
+    <button class="apply" id="applyCh" disabled>Apply changes</button>
+  </div>
   <div id="decide">
-    <div class="stepper"><span class="done">✓ Steps 1-4 · scenario built</span><span class="cur">5 · Choose your hedge</span><span class="">6 · Final results</span></div>
     <h2 class="part" style="border:0;padding-top:0;margin-top:6px">Step 5 · Choose your hedge <span class="sub">only what you need to decide; the full results come after</span></h2>
     <div id="warn1"></div>
     <div class="tiles" id="tiles1"></div>
@@ -247,7 +260,7 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
     <div class="panel hedgepick" style="margin-bottom:16px"><h2>Choose your hedge</h2>
         <div class="cards" id="hedgeList"></div>
         <p style="margin:14px 0 4px"><b>How much of this hedge? <span id="ratioOut">100%</span></b> <small>(0% = no protection, 100% = the full hedge, up to 200%)</small></p>
-        <input type="range" id="ratio" min="0" max="200" step="5" value="100">
+        <input type="range" id="ratio" min="0" max="200" step="1" value="100">
         <div class="preview" id="preview"></div>
         <details class="adv"><summary>Advanced: history window for the PCA (standard: full 1998-2026)</summary>
           <p class="note">Which past months define the "typical" movements and the monthly risk. Leave it on the full period unless you want to test robustness.</p>
@@ -256,15 +269,16 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
         </details>
       
     </div>
+    <div class="panel" style="margin-bottom:16px"><h2>How much to hedge: protection in one move vs gain given up in the other</h2><div id="legTrade" class="legend"></div><div class="chart" id="chTrade" style="max-width:760px"></div>
+      <div class="balance" id="balance"></div>
+      <p class="note" id="tradeNote"></p></div>
     <div class="genrow"><button class="btn primary big" id="confirmHedge">Confirm this hedge → see the final results</button></div>
   </div>
   <div id="final" style="display:none">
-    <div class="stepper"><span class="done">✓ Steps 1-4 · scenario built</span><span class="done">✓ 5 · Choose your hedge</span><span class="cur">6 · Final results</span></div>
-    <div class="finhead"><h2 class="part" id="finTitle" style="border:0;padding-top:0;margin:6px 0"></h2><button class="btn" id="changeHedge">← Change the hedge</button></div>
+    <div class="finhead"><h2 class="part" id="finTitle" style="border:0;padding-top:0;margin:6px 0"></h2></div>
+    <div id="pendNote"></div>
     <div class="tiles" id="tiles2"></div>
-    <div class="grid2" style="margin-top:16px">
-      <div class="panel"><h2>The decision: protection in one move vs gain given up in the other</h2><div id="legTrade" class="legend"></div><div class="chart" id="chTrade"></div>
-        <p class="note" id="tradeNote"></p></div>
+    <div style="margin-top:16px">
       <div class="panel"><h2>The trades <span class="tag hyp">Hypothetical</span></h2><div id="tblTrades"></div>
         <details><summary><b>Technical: exposure to each movement after the hedge</b></summary><div id="tblExpo"></div>
         <p class="note">H1, H2, H3 solve the square linear system V<sub>k</sub>ᵀU·n = −V<sub>k</sub>ᵀg for the first k movements (1×1, 2×2, 3×3). Duration-matching only sets the total DV01 gap to zero, so it does not say which maturity to use.</p></details></div>
@@ -1383,7 +1397,26 @@ $("srcPick").addEventListener("click", (ev) => {
   $("bsMsgs").innerHTML = ""; renderBS();
 });
 const cur = () => saved[active].st;
-function rerender() { renderBar(); render(inputsOf(cur()), saved[active]); }
+function rerender() { renderBar(); renderAll(); }
+let curView = "decide";
+const stateKey = (o) => JSON.stringify(o, (k, v) => (k === "snap" || k === "confirmed" ? undefined : v));
+function renderAll() {
+  const s = saved[active];
+  let finalHTML = null;
+  if (s.snap) { render(inputsOf(s.snap), { ...s, st: s.snap }); finalHTML = $("final").innerHTML; }
+  render(inputsOf(s.st), s);
+  if (finalHTML !== null) $("final").innerHTML = finalHTML;
+  const pending = !!s.snap && stateKey(s.snap) !== stateKey(s.st);
+  $("applyCh").disabled = !pending;
+  $("pendNote").innerHTML = pending ? '<div class="warnbox">You changed some choices since these results were made. Click <b>Apply changes</b> at the top to update them.</div>' : "";
+  updateNav();
+}
+function updateNav() {
+  const s = saved[active];
+  document.querySelectorAll("#stepnav button[data-go]").forEach((b) => b.classList.toggle("cur", b.dataset.go === curView));
+  document.querySelector('#stepnav button[data-go="final"]').disabled = !s.snap;
+}
+function applySnap() { const s = saved[active]; s.snap = clone(s.st); renderAll(); showView(true); }
 $("hedgeList").addEventListener("change", (ev) => { if (ev.target.name === "hedge") { cur().hedge = ev.target.value; rerender(); } });
 $("ratio").addEventListener("input", () => { cur().ratio = Number($("ratio").value); $("ratioOut").textContent = cur().ratio + "%"; rerender(); });
 $("win").innerHTML = Object.entries(E.WINDOWS).map(([k, w]) => `<option value="${k}">${w.label}${k === "full" ? " (standard)" : ""}</option>`).join("") + `<option value="custom">Custom months</option>`;
@@ -1439,11 +1472,11 @@ $("generate").addEventListener("click", () => {
   if (inp.window.a > inp.window.b) msgs.unshift("ERROR window: start month is after end month");
   $("msgs").innerHTML = msgs.map((m) => `<div class="msg-${m.split(" ")[0]}">${esc(m)}</div>`).join("");
   if (msgs.some((m) => m.startsWith("ERROR"))) return;
-  st.confirmed = false;
   if (editing >= 0) { saved[editing].st = clone(st); saved[editing].warn = msgs; active = editing; }
   else { saved.push({ name: `Scenario ${saved.length + 1}`, st: clone(st), warn: msgs }); active = saved.length - 1; }
+  const wasEdit = editing >= 0;
   editing = -1;
-  showResults();
+  showResults(wasEdit ? "decide" : undefined);
 });
 $("cancelEdit").addEventListener("click", () => { editing = -1; showResults(); });
 
@@ -1456,13 +1489,13 @@ function openWizard(s, isEdit) {
   renderBar(); renderWizard();
   $("wizard").scrollIntoView({ behavior: "smooth" });
 }
-function showResults() {
+function showResults(view) {
   $("wizard").style.display = "none"; $("results").style.display = "";
   renderBar();
   const s = saved[active];
   $("resMsgs") && ($("resMsgs").innerHTML = "");
-  render(inputsOf(s.st), s);
-  showView(!!s.st.confirmed);
+  renderAll();
+  showView(view === undefined ? !!s.snap : view === "final");
 }
 function renderBar() {
   const items = saved.map((s, i) => {
@@ -1510,9 +1543,14 @@ $("infoBack").addEventListener("click", () => {
   infoPrev = null;
   document.querySelectorAll(".hnav button").forEach((x) => x.classList.remove("on"));
 });
-function showView(fin) { $("decide").style.display = fin ? "none" : ""; $("final").style.display = fin ? "" : "none"; window.scrollTo(0, $("scbar").offsetTop - 10); }
-$("confirmHedge").addEventListener("click", () => { cur().confirmed = true; renderBar(); showView(true); });
-$("changeHedge").addEventListener("click", () => showView(false));
+function showView(fin) { curView = fin ? "final" : "decide"; $("decide").style.display = fin ? "none" : ""; $("final").style.display = fin ? "" : "none"; updateNav(); window.scrollTo(0, $("scbar").offsetTop - 10); }
+$("confirmHedge").addEventListener("click", applySnap);
+$("applyCh").addEventListener("click", applySnap);
+$("stepnav").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button[data-go]"); if (!b || b.disabled) return;
+  if (b.dataset.go === "edit") openWizard(clone(cur()), active);
+  else showView(b.dataset.go === "final");
+});
 
 // ---------- results ----------
 function render(inp, s) {
@@ -1620,10 +1658,22 @@ function render(inp, s) {
   const to = MT.tradeoff(inp.main.dy, inp.alt.dy);
   legend("legTrade", [[`${nmMain} (exact)`, COLORS.s1, 1], [`${nmAlt} (exact)`, COLORS.s2, 1]]);
   lineChart("chTrade", { x: to.map((p) => p.ratio * 100), xLabels: to.map((p) => (Math.round(p.ratio * 100) % 25 === 0 ? Math.round(p.ratio * 100) + "%" : "")),
-    xTitle: `Hedge ratio (% of ${inp.hedge === "none" ? "H1" : inp.hedge})`, yLabel: "Change in surplus (CHF million)", vline: inp.ratio * 100,
+    xTitle: `Hedge ratio (% of ${inp.hedge === "none" ? "H1" : inp.hedge})`, yLabel: "Change in surplus (CHF million)", vline: inp.hedge === "none" ? undefined : inp.ratio * 100,
     series: [{ name: nmMain, color: COLORS.s1, values: to.map((p) => p.main), markers: false, money: 1 }, { name: nmAlt, color: COLORS.s2, values: to.map((p) => p.alt), markers: false, money: 1 }] });
+  // balanced ratio: both lines are straight in h, so solve a0 + a1·h = b0 + b1·h
+  const n = to.length - 1, hN = to[n].ratio;
+  const a0 = to[0].main, a1 = (to[n].main - a0) / hN, b0 = to[0].alt, b1 = (to[n].alt - b0) / hN;
+  const hStar = Math.abs(a1 - b1) > 1e-9 ? (b0 - a0) / (a1 - b1) : NaN;
+  const hName = inp.hedge === "none" ? "H1" : E.HEDGES[inp.hedge].label.split(":")[0];
+  if (Number.isFinite(hStar) && hStar >= 0 && hStar <= hN) {
+    const v = a0 + a1 * hStar, hp = Math.round(hStar * 100);
+    $("balance").innerHTML = `<b>Balanced ratio: ${hp}% of ${esc(hName)}</b>, where the two lines cross: both moves give about ${chf(v)}. This is the best result you can be sure of in both moves: at any other ratio, one of the two is worse.
+      ${inp.hedge !== "none" && hp !== Math.round(inp.ratio * 100) ? `<button class="btn" id="useBal" data-r="${hp}">Use ${hp}%</button>` : inp.hedge !== "none" ? " <b>✓ This is your ratio.</b>" : ""}
+      <div class="s" style="font-size:13px;color:var(--text-secondary);margin-top:4px">How it is found: each line is a straight line in the ratio h, so we solve one equation, result in "${esc(nmMain)}" = result in "${esc(nmAlt)}": h = (b₀ − a₀) / (a₁ − b₁), with a₀, b₀ = results without a hedge and a₁, b₁ = change per 100% of hedge. Going above it bets on "${esc(nmMain)}", going below bets on "${esc(nmAlt)}".</div>`;
+  } else $("balance").innerHTML = `<b>No balanced ratio between 0% and 200%</b> for ${esc(hName)}: the two lines do not cross in this range.`;
+  if ($("useBal")) $("useBal").addEventListener("click", (ev) => { cur().ratio = Number(ev.target.dataset.r); rerender(); });
   $("tradeNote").textContent = (inp.hedge === "none" ? "No hedge chosen: the lines show H1 for reference. " : "") +
-    "Dashed line = your hedge ratio. More hedging cuts the loss in one move and gives up gain in the other: the insurer picks the ratio that matches its view on rates. Hover the chart for exact amounts.";
+    "Dashed line = your hedge ratio; the lines cross at the balanced ratio. More hedging cuts the loss in one move and gives up gain in the other: the insurer picks the ratio that matches its view on rates. Hover the chart for exact amounts.";
   const tr = Object.entries(M.applied);
   table("tblTrades", ["Trade", "Amount (present value)", "What it means"], tr.length ? tr.map(([k, x]) => [k, { v: chf(x), c: cls(x) },
     k.startsWith("switch") ? `sell ${chf(Math.abs(x) / 5, false)} of each 1-5y bond, buy ${chf(Math.abs(x), false)} at ${k.slice(7)}` : k === "short 1-5y" ? `sell ${chf(Math.abs(x) / 5, false)} of each 1-5y bond` : `buy ${chf(x, false)} at ${k}`])
