@@ -79,7 +79,12 @@ th, td { padding: 6px 8px; border-bottom: 1px solid var(--grid); text-align: rig
 th:first-child, td:first-child { text-align: left; }
 th { font-weight: 700; vertical-align: bottom; }
 .tw { overflow-x: auto; }
-table.bs { max-width: 720px; }
+table.bs { max-width: 900px; }
+.seg.small { margin: 6px 0 12px; } .seg.small button { font-size: 14px; padding: 9px 12px; }
+.totin { display: flex; gap: 24px; flex-wrap: wrap; margin: 0 0 10px; font-weight: 600; }
+.totin input { display: block; margin-top: 4px; width: 200px; padding: 7px 9px; text-align: right; border: 1px solid #c8cdd4; border-radius: 6px; font: inherit; font-weight: 400; }
+table.bs input.pct[type=text] { width: 80px; } table.bs td { white-space: nowrap; }
+table.bs td.calc { color: #191919; text-align: right; white-space: nowrap; }
 table.bs td { vertical-align: middle; }
 table.bs input[type=text] { width: 170px; padding: 6px 8px; text-align: right; border: 1px solid #c8cdd4; border-radius: 6px; font: inherit; }
 table.bs tr.off td { opacity: .4; }
@@ -157,9 +162,10 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
 
     <div class="step" data-s="4"><div class="head"><div class="num">4</div><div><div class="q">What are your current portfolio positions?</div><div class="sum"></div></div><button class="btn chg">Change</button></div>
       <div class="body">
-        <p class="note" style="margin-top:0">Present values in CHF at today's curve (30 Nov 2026). Bonds = Confederation bonds the insurer holds. Promises = pension payments it owes. The boxes start filled with an example insurer: type your own amounts or keep them. Untick a maturity to set both to zero. <span class="tag hyp">Hypothetical insurer</span></p>
-        <div class="tw"><table class="bs"><thead><tr><th>Maturity</th><th>Bonds (CHF)</th><th>Promises (CHF)</th></tr></thead><tbody id="bsBody"></tbody>
-        <tfoot><tr><th>Total</th><th id="sumA"></th><th id="sumL"></th></tr><tr><th>Surplus (bonds − promises)</th><th id="sumS" colspan="2"></th></tr></tfoot></table></div>
+        <p class="note" style="margin-top:0"><b>All amounts are what the positions are worth today</b> (market value at today's curve, 30 Nov 2026), not what was paid for them. Bonds = Confederation bonds the insurer holds. Promises = pension payments it owes, valued the same way. The boxes start filled with an example insurer: type your own amounts or keep them. Untick a maturity to set both to zero. <span class="tag hyp">Hypothetical insurer</span></p>
+        <div class="seg small" id="bsMode"><button data-m="pct">Totals + percentages</button><button data-m="abs">Each amount in CHF</button></div>
+        <div id="bsTotIn" class="totin"><label>Total bonds today (CHF) <input type="text" inputmode="numeric" id="totA"></label><label>Total promises today (CHF) <input type="text" inputmode="numeric" id="totL"></label></div>
+        <div class="tw"><table class="bs"><thead id="bsHead"></thead><tbody id="bsBody"></tbody><tfoot id="bsFoot"></tfoot></table></div>
         <div class="genrow"><button class="btn" id="reset">Reset to default insurer</button><button class="btn primary" data-next="4">Next →</button></div>
         <div class="msgs" id="bsMsgs"></div>
       </div></div>
@@ -420,8 +426,15 @@ function miniMove(dy) {
 }
 
 // ---------- state ----------
+function pctOf(A, L) {
+  const ta = E.sum(A), tl = E.sum(L);
+  return { totA: ta, totL: tl, pA: A.map((v) => (ta ? (100 * v) / ta : 0)), pL: L.map((v) => (tl ? (100 * v) / tl : 0)) };
+}
+function syncPct(s) { if (s.mode === "pct") { s.A = s.pA.map((p) => (s.totA * p) / 100); s.L = s.pL.map((p) => (s.totL * p) / 100); } }
+const pctSum = (s, arr) => E.sum(arr.map((p, i) => (s.on[i] ? p || 0 : 0)));
+const fmtP = (p) => String(Math.round(p * 100) / 100);
 const freshState = () => ({ dir: null, main: null, alt: null, custom: -50, A: E.DEFAULT_A.slice(), L: E.DEFAULT_L.slice(),
-  on: new Array(12).fill(true), hedge: null, ratio: 100, win: "full", winA: "2008-01", winB: "2021-12" });
+  on: new Array(12).fill(true), mode: "pct", ...pctOf(E.DEFAULT_A, E.DEFAULT_L), hedge: null, ratio: 100, win: "full", winA: "2008-01", winB: "2021-12" });
 let st = freshState();
 let done = {};
 let stepOpen = 4;
@@ -528,15 +541,35 @@ function renderWizard() {
 }
 
 function renderBS() {
+  const pct = st.mode === "pct";
+  document.querySelectorAll("#bsMode button").forEach((b) => b.classList.toggle("on", b.dataset.m === st.mode));
+  $("bsTotIn").style.display = pct ? "" : "none";
+  $("totA").value = grp(st.totA * 1e6); $("totL").value = grp(st.totL * 1e6);
+  $("bsHead").innerHTML = pct ? "<tr><th>Maturity</th><th>Bonds (%)</th><th>Bonds (CHF)</th><th>Promises (%)</th><th>Promises (CHF)</th></tr>"
+    : "<tr><th>Maturity</th><th>Bonds (CHF)</th><th>Promises (CHF)</th></tr>";
+  const dis = (i) => (st.on[i] ? "" : "disabled");
   $("bsBody").innerHTML = E.MAT_LABEL.map((m, i) => `<tr class="${st.on[i] ? "" : "off"}">
-    <td><label class="switch"><input type="checkbox" data-on="${i}" ${st.on[i] ? "checked" : ""}> ${m}</label></td>
-    <td><input type="text" inputmode="numeric" data-a="${i}" value="${grp(st.A[i] * 1e6)}" ${st.on[i] ? "" : "disabled"}></td>
-    <td><input type="text" inputmode="numeric" data-l="${i}" value="${grp(st.L[i] * 1e6)}" ${st.on[i] ? "" : "disabled"}></td></tr>`).join("");
+    <td><label class="switch"><input type="checkbox" data-on="${i}" ${st.on[i] ? "checked" : ""}> ${m}</label></td>` + (pct
+    ? `<td><input type="text" inputmode="decimal" class="pct" data-pa="${i}" value="${fmtP(st.pA[i])}" ${dis(i)}> %</td><td class="calc" id="ca${i}"></td>
+       <td><input type="text" inputmode="decimal" class="pct" data-pl="${i}" value="${fmtP(st.pL[i])}" ${dis(i)}> %</td><td class="calc" id="cl${i}"></td></tr>`
+    : `<td><input type="text" inputmode="numeric" data-a="${i}" value="${grp(st.A[i] * 1e6)}" ${dis(i)}></td>
+       <td><input type="text" inputmode="numeric" data-l="${i}" value="${grp(st.L[i] * 1e6)}" ${dis(i)}></td></tr>`)).join("");
   bsTotals();
 }
 function bsTotals() {
+  syncPct(st);
+  const pct = st.mode === "pct";
+  const show = (v) => (Number.isNaN(v) ? "?" : chf(v, false, 0.000001));
+  if (pct) E.MAT_LABEL.forEach((_, i) => { $("ca" + i).textContent = st.on[i] ? show(st.A[i]) : "–"; $("cl" + i).textContent = st.on[i] ? show(st.L[i]) : "–"; });
   const a = E.sum(effA(st).map((v) => v || 0)), l = E.sum(effL(st).map((v) => v || 0));
-  $("sumA").textContent = chf(a, false, 0.000001); $("sumL").textContent = chf(l, false, 0.000001); $("sumS").textContent = chf(a - l, false, 0.000001);
+  const sa = pctSum(st, st.pA), sl = pctSum(st, st.pL);
+  const ok = (x) => Math.abs(x - 100) < 0.05;
+  const pc = (x) => `<span style="color:${ok(x) ? "#1a7f37" : "#c62828"}">${fmtP(x)}%${ok(x) ? "" : " (must be 100%)"}</span>`;
+  $("bsFoot").innerHTML = pct
+    ? `<tr><th>Total</th><th>${pc(sa)}</th><th class="calc">${show(a)}</th><th>${pc(sl)}</th><th class="calc">${show(l)}</th></tr>
+       <tr><th>Surplus (bonds − promises)</th><th colspan="4" style="text-align:right">${show(a - l)}</th></tr>`
+    : `<tr><th>Total</th><th style="text-align:right">${show(a)}</th><th style="text-align:right">${show(l)}</th></tr>
+       <tr><th>Surplus (bonds − promises)</th><th colspan="2" style="text-align:right">${show(a - l)}</th></tr>`;
 }
 
 // ---------- wizard events ----------
@@ -566,14 +599,30 @@ $("bsBody").addEventListener("input", (ev) => {
   const t = ev.target;
   if (t.dataset.a !== undefined) st.A[+t.dataset.a] = parseCHF(t.value) / 1e6;
   if (t.dataset.l !== undefined) st.L[+t.dataset.l] = parseCHF(t.value) / 1e6;
+  const num = (x) => (String(x).trim() === "" ? NaN : Number(String(x).replace(",", ".").replace("%", "")));
+  if (t.dataset.pa !== undefined) st.pA[+t.dataset.pa] = num(t.value);
+  if (t.dataset.pl !== undefined) st.pL[+t.dataset.pl] = num(t.value);
+  $("bsMsgs").innerHTML = "";
   if (t.dataset.on !== undefined) { st.on[+t.dataset.on] = t.checked; renderBS(); return; }
   bsTotals();
+});
+$("bsTotIn").addEventListener("input", (ev) => {
+  if (ev.target.id === "totA") st.totA = parseCHF(ev.target.value) / 1e6;
+  if (ev.target.id === "totL") st.totL = parseCHF(ev.target.value) / 1e6;
+  bsTotals();
+});
+$("bsTotIn").addEventListener("focusout", (ev) => { const v = parseCHF(ev.target.value); if (!Number.isNaN(v)) ev.target.value = grp(v); });
+$("bsMode").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button"); if (!b || b.dataset.m === st.mode) return;
+  if (b.dataset.m === "pct") Object.assign(st, pctOf(effA(st).map((v) => v || 0), effL(st).map((v) => v || 0)));
+  else syncPct(st);
+  st.mode = b.dataset.m; $("bsMsgs").innerHTML = ""; renderBS();
 });
 $("bsBody").addEventListener("focusout", (ev) => {
   const t = ev.target; if (t.type !== "text") return;
   const v = parseCHF(t.value); if (!Number.isNaN(v)) t.value = grp(v);
 });
-$("reset").addEventListener("click", () => { st.A = E.DEFAULT_A.slice(); st.L = E.DEFAULT_L.slice(); st.on = new Array(12).fill(true); renderBS(); });
+$("reset").addEventListener("click", () => { st.A = E.DEFAULT_A.slice(); st.L = E.DEFAULT_L.slice(); st.on = new Array(12).fill(true); Object.assign(st, pctOf(st.A, st.L)); renderBS(); });
 $("hedgeList").addEventListener("change", (ev) => { if (ev.target.name === "hedge") { st.hedge = ev.target.value; done[5] = true; renderWizard(); } });
 $("ratio").addEventListener("input", () => { st.ratio = Number($("ratio").value); $("ratioOut").textContent = st.ratio + "%"; });
 $("win").innerHTML = Object.entries(E.WINDOWS).map(([k, w]) => `<option value="${k}">${w.label}${k === "full" ? " (standard)" : ""}</option>`).join("") + `<option value="custom">Custom months</option>`;
@@ -593,6 +642,15 @@ function tryNext(k) {
   }
   if (k === 3 && !st.alt) return;
   if (k === 4) {
+    syncPct(st);
+    if (st.mode === "pct") {
+      const errs = [];
+      if (Number.isNaN(st.totA) || st.totA < 0) errs.push("ERROR total bonds: type an amount in CHF");
+      if (Number.isNaN(st.totL) || st.totL < 0) errs.push("ERROR total promises: type an amount in CHF");
+      if (Math.abs(pctSum(st, st.pA) - 100) >= 0.05) errs.push(`ERROR bonds: the percentages add up to ${fmtP(pctSum(st, st.pA))}%, they must add up to 100%`);
+      if (Math.abs(pctSum(st, st.pL) - 100) >= 0.05) errs.push(`ERROR promises: the percentages add up to ${fmtP(pctSum(st, st.pL))}%, they must add up to 100%`);
+      if (errs.length) { $("bsMsgs").innerHTML = errs.map((x) => `<div class="msg-ERROR">${esc(x)}</div>`).join(""); return; }
+    }
     const m = E.validate(D, { assets: effA(st), liabs: effL(st) }).filter((x) => x !== "OK");
     $("bsMsgs").innerHTML = m.map((x) => `<div class="msg-${x.split(" ")[0]}">${esc(x)}</div>`).join("");
     if (m.some((x) => x.startsWith("ERROR"))) return;
@@ -654,7 +712,7 @@ function renderBar() {
   $("scbar").querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => { active = Number(c.dataset.i); editing = -1; showResults(); }));
   $("newSc").addEventListener("click", () => {
     const f = freshState();
-    if (saved.length) { const last = saved[saved.length - 1].st; f.A = last.A.slice(); f.L = last.L.slice(); f.on = last.on.slice(); }
+    if (saved.length) { const last = saved[saved.length - 1].st; f.A = last.A.slice(); f.L = last.L.slice(); f.on = last.on.slice(); f.mode = last.mode; f.totA = last.totA; f.totL = last.totL; f.pA = last.pA.slice(); f.pL = last.pL.slice(); }
     openWizard(f, -1);
   });
   if (viewing) $("editSc").addEventListener("click", () => openWizard(clone(saved[active].st), active));
