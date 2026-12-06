@@ -96,7 +96,7 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
     <h2>Decision inputs</h2>
     <label>1. Which way could rates move?</label>
     <div class="seg" id="dirSeg"><button data-d="fall" class="on">Rates fall ↓</button><button data-d="rise">Rates rise ↑</button></div>
-    <label>2. Which move do you want to protect against? <small>(ranked from worst to mildest for your balance sheet, no hedge). Pick the shape that matches your view: the bars show how much each maturity moves, 1y on the left to 30y on the right.</small></label>
+    <label>2. Which move do you want to protect against? <small>(result for your balance sheet, no hedge). Pick the shape that matches your view: the bars show how much each maturity moves, 1y on the left to 30y on the right.</small></label>
     <div class="sclist" id="scList"></div>
     <div id="customBox" style="display:none">
       <label>Custom move <small>(bp, same at every maturity)</small></label>
@@ -283,7 +283,6 @@ function renderList(A, L) {
     for (const k of [...DIRS.fall, ...DIRS.rise]) ex[k] = m.unhedged.impact(SC[k].dy).exact;
   } catch (e) { ex = null; }
   let keys = DIRS[dir].slice();
-  if (ex) keys.sort((a, b) => ex[a] - ex[b]);
   if ($("scMain").value === "__worst__" || !(keys.includes($("scMain").value) || $("scMain").value === "custom")) $("scMain").value = keys[0];
   const neg = ex ? keys.filter((k) => ex[k] < 0) : [];
   const sevName = (k) => {
@@ -453,11 +452,15 @@ function update() {
   const pct = (v) => fmt(100 * v / M.surplus0, 0) + "%";
   const say = (v) => (v < 0 ? `<b>loses ${fmtU(-v, 0)}m</b>` : `<b>gains ${fmtU(v, 0)}m</b>`) + ` (${pct(v)} of the surplus)`;
   const sameDir = dirOf(inp.main) === dirOf(inp.alt);
-  const hint = sameDir ? `<div class="hint">⚠ Your custom move goes the same way as the comparison scenario, so both show the same side of the story. To see what protection costs, compare a fall with a rise.</div>` : "";
+  const hint = sameDir ? `<div class="hint">⚠ Both moves go in the same direction, so they show the same side of the story. To see what protection costs, compare a fall with a rise.</div>` : "";
   const hedgeTxt = hedgeOn ? `With ${esc(E.HEDGES[inp.hedge].label)} at ${$("ratio").value}%: ${esc(nmMain)} → ${say(rMain.exact)}, ${esc(nmAlt)} → ${say(rAlt.exact)}.` : `No hedge selected yet: choose a hedge type on the left to see how much protection costs.`;
-  $("story1").innerHTML = `<b>In plain words.</b> If rates ${dirOf(inp.main)} like in <b>${esc(nmMain)}</b>, the insurer's surplus ${say(uMain.exact)}. A duration-only calculator would say ${fmt(uMain.durationOnly, 0)}m. If instead rates ${dirOf(inp.alt)} like in <b>${esc(nmAlt)}</b>, the surplus ${say(uAlt.exact)} (no hedge in both cases). ${hedgeOn ? hedgeTxt : ""}${hint}`;
-  $("story2").innerHTML = `<b>The decision.</b> Protection against ${esc(nmMain)} is not free: whatever it saves there, it gives up if rates go the other way (${esc(nmAlt)}). ` +
-    (hedgeOn ? `Here: in ${esc(nmMain)} the result goes from ${fmt(uMain.exact, 0)}m to <b>${fmt(rMain.exact, 0)}m</b> (hedge effect ${fmt(rMain.exact - uMain.exact, 0)}m), in ${esc(nmAlt)} from ${fmt(uAlt.exact, 0)}m to <b>${fmt(rAlt.exact, 0)}m</b> (hedge effect ${fmt(rAlt.exact - uAlt.exact, 0)}m). Move the hedge ratio slider to find the balance that fits your view on rates.` : hedgeTxt) + hint;
+  const cell = (v) => `<td class="${cls(v)}"><b>${fmt(v, 0)}m</b> <span style="color:#5f6670">(${Math.abs(100 * v / M.surplus0) < 0.5 ? "0" : fmt(100 * v / M.surplus0, 0)}%)</span></td>`;
+  $("story1").innerHTML = `<b>In plain words: change in the insurer's surplus (CHF m, % of the 1,000m cushion)</b>
+    <div class="tw"><table style="margin-top:6px"><thead><tr><th></th><th>Move</th><th>Duration-only says</th><th>Our tool, no hedge</th><th>Our tool, with your hedge</th></tr></thead><tbody>
+    <tr><td>The move you protect against</td><td style="text-align:left">${esc(nmMain)}</td>${cell(uMain.durationOnly)}${cell(uMain.exact)}${hedgeOn ? cell(rMain.exact) : "<td>no hedge chosen</td>"}</tr>
+    <tr><td>If rates go the other way</td><td style="text-align:left">${esc(nmAlt)}</td>${cell(uAlt.durationOnly)}${cell(uAlt.exact)}${hedgeOn ? cell(rAlt.exact) : "<td>no hedge chosen</td>"}</tr>
+    </tbody></table></div>${hint}`;
+  $("story2").innerHTML = `<b>The decision.</b> Protection is not free: what the hedge saves in the move you protect against, it gives up if rates go the other way. Move the hedge ratio slider to find the balance that fits your view on rates.${hint}`;
 
   // ---- tab 1 ----
   $("tiles1").innerHTML = `
