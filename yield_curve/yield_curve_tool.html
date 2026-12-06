@@ -9,78 +9,117 @@
   --surface-0: #f6f7f9; --surface-1: #ffffff; --border: #e2e5ea;
   --text-primary: #191919; --text-secondary: #5f6670; --grid: #eceef1;
   --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #8a919b; --s5: #6a4ce2;
-  --good: #008a17; --warn: #b7791f; --bad: #c62828;
+  --good: #008a17; --warn: #b7791f; --bad: #c62828; --navy: #0f2a4a;
   --obs: #e8f1fc; --calc: #eef7ee; --hyp: #fff4e5;
 }
 * { box-sizing: border-box; }
-body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text-primary); background: var(--surface-0); }
-header { background: #0f2a4a; color: #fff; padding: 18px 28px; }
-header h1 { margin: 0 0 4px; font-size: 21px; }
+body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text-primary); background: var(--surface-0); }
+header { background: var(--navy); color: #fff; padding: 18px 28px; }
+header h1 { margin: 0 0 4px; font-size: 22px; }
 header p { margin: 0; color: #c9d6e6; max-width: 1100px; }
-.layout { display: grid; grid-template-columns: 340px 1fr; gap: 18px; padding: 18px 28px; align-items: start; }
-@media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
-.panel { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
-.panel h2 { font-size: 15px; margin: 0 0 10px; }
-.panel h3 { font-size: 13px; margin: 14px 0 6px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .03em; }
-aside { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; }
-label { display: block; font-weight: 600; margin: 10px 0 4px; font-size: 13px; }
-label small { font-weight: 400; color: var(--text-secondary); }
-select, input[type=number], input[type=month] { width: 100%; padding: 6px 8px; border: 1px solid #c8cdd4; border-radius: 6px; font: inherit; background: #fff; }
-input[type=range] { width: 100%; }
-.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-table { border-collapse: collapse; width: 100%; font-size: 13px; }
-th, td { padding: 4px 6px; border-bottom: 1px solid var(--grid); text-align: right; }
-main { min-width: 0; }
-.tw { overflow-x: auto; }
-th { vertical-align: bottom; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 18px 24px 40px; }
+.panel { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
+.panel h2 { font-size: 18px; margin: 0 0 10px; }
+.panel h3 { font-size: 14px; margin: 16px 0 6px; text-transform: uppercase; letter-spacing: .03em; }
+.note { font-size: 14px; color: var(--text-primary); margin: 8px 0 0; }
+small { color: var(--text-secondary); }
+
+/* ---------- scenario bar ---------- */
+.scbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+.scbar .lbl { font-weight: 700; margin-right: 4px; }
+.chip { border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 8px 12px; cursor: pointer; font: inherit; text-align: left; }
+.chip b { display: block; }
+.chip span { font-size: 13px; color: var(--text-secondary); }
+.chip.on { border: 2px solid var(--navy); background: #eef3f9; }
+.btn { padding: 9px 16px; border: 1px solid #c8cdd4; border-radius: 8px; background: #fff; cursor: pointer; font: inherit; font-weight: 600; }
+.btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+.btn.big { font-size: 17px; padding: 12px 26px; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ---------- wizard ---------- */
+.progress { display: flex; gap: 6px; margin: 4px 0 16px; }
+.progress div { flex: 1; }
+.progress .bar { height: 6px; border-radius: 3px; background: #e2e5ea; }
+.progress .done .bar { background: var(--good); } .progress .cur .bar { background: var(--s2); }
+.progress .t { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+.progress .cur .t { color: var(--text-primary); font-weight: 700; }
+.step { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; }
+.step .head { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+.step .num { width: 30px; height: 30px; border-radius: 50%; background: #e2e5ea; display: grid; place-items: center; font-weight: 700; flex: none; }
+.step.done .num { background: var(--good); color: #fff; } .step.open .num { background: var(--s2); color: #fff; }
+.step .q { font-size: 18px; font-weight: 700; }
+.step.done .q { font-size: 15px; }
+.step .sum { color: var(--text-primary); font-size: 15px; }
+.step .chg { margin-left: auto; }
+.step .body { padding: 0 14px 14px 56px; display: none; }
+.step.open .body { display: block; }
+.step.open { border: 2px solid var(--s2); }
+.step.locked { opacity: .45; }
+.step.locked .head { cursor: default; }
+.seg { display: flex; gap: 10px; }
+.seg button { flex: 1; max-width: 260px; padding: 14px; border: 1px solid #c8cdd4; border-radius: 10px; background: #fff; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
+.seg button.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+.card { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; background: #fff; }
+.card.on { border: 2px solid var(--s2); background: #fff8f3; }
+.card input[type=radio] { margin-top: 4px; }
+.card .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card .ttl { font-weight: 700; font-size: 16px; }
+.card .res { font-weight: 700; white-space: nowrap; }
+.card .d { font-size: 14px; margin-top: 4px; }
+.card.custom { background: #f3f4f6; }
+.card.custom.on { background: #fff8f3; }
+.card .cin { margin-top: 8px; display: flex; gap: 8px; align-items: center; }
+.card .cin input { width: 120px; padding: 7px 9px; border: 2px solid var(--s2); border-radius: 6px; font: inherit; font-weight: 700; background: #fff; }
+.sev { white-space: nowrap; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 8px; background: #f1f2f4; color: #444; margin-left: 6px; }
+.sev.worst { background: #fdecea; color: var(--bad); } .sev.gain { background: #edf7ee; color: var(--good); }
+.next { margin-top: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { padding: 6px 8px; border-bottom: 1px solid var(--grid); text-align: right; }
 th:first-child, td:first-child { text-align: left; }
-th { color: var(--text-secondary); font-weight: 600; }
-table.bs input { width: 78px; padding: 3px 5px; text-align: right; }
-.btn { margin-top: 10px; padding: 6px 12px; border: 1px solid #c8cdd4; border-radius: 6px; background: #fff; cursor: pointer; font: inherit; }
-.msgs div { padding: 6px 10px; border-radius: 6px; margin: 4px 0; font-size: 13px; }
+th { font-weight: 700; vertical-align: bottom; }
+.tw { overflow-x: auto; }
+table.bs { max-width: 720px; }
+table.bs td { vertical-align: middle; }
+table.bs input[type=text] { width: 170px; padding: 6px 8px; text-align: right; border: 1px solid #c8cdd4; border-radius: 6px; font: inherit; }
+table.bs tr.off td { opacity: .4; }
+table.bs tr.off td:first-child { opacity: 1; }
+.switch { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 600; }
+select, input[type=month] { padding: 7px 9px; border: 1px solid #c8cdd4; border-radius: 6px; font: inherit; background: #fff; }
+input[type=range] { width: 100%; max-width: 520px; }
+details.adv { margin-top: 6px; }
+details.adv summary { cursor: pointer; font-weight: 600; }
+.msgs div { padding: 8px 12px; border-radius: 8px; margin: 6px 0; font-size: 14px; }
 .msg-ERROR { background: #fdecea; color: var(--bad); border-left: 4px solid var(--bad); }
 .msg-WARNING { background: #fff6e0; color: #7a4f00; border-left: 4px solid var(--warn); }
-.msg-OK { background: #edf7ee; color: var(--good); border-left: 4px solid var(--good); }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
-.tile .k { font-size: 12px; color: var(--text-secondary); }
-.tile .v { font-size: 26px; font-weight: 700; margin: 2px 0; }
-.tile .s { font-size: 12px; color: var(--text-secondary); }
+.genrow { display: flex; gap: 12px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+
+/* ---------- outputs ---------- */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.tile .k { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+.tile .v { font-size: 22px; font-weight: 800; }
+.tile .s { font-size: 14px; margin-top: 4px; }
 .tile.hl { border: 2px solid var(--s2); }
-.seg { display: flex; gap: 6px; }
-.seg button { flex: 1; padding: 7px; border: 1px solid #c8cdd4; border-radius: 6px; background: #fff; font: inherit; font-weight: 600; cursor: pointer; color: var(--text-secondary); }
-.seg button.on { background: #0f2a4a; color: #fff; border-color: #0f2a4a; }
-.sclist label.sci { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; margin: 6px 0; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
-.sclist label.sci.on { border-color: var(--s2); background: #fff8f3; }
-.sclist label.sci input { margin-top: 3px; }
-.sclist .top { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
-.sclist .num { font-weight: 700; white-space: nowrap; }
-.sclist .shape { font-size: 12px; margin-top: 2px; }
-.sclist .d { font-size: 12px; color: var(--text-secondary); }
-.sev { white-space: nowrap; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 8px; background: #f1f2f4; color: #444; margin-left: 4px; }
-.sev.worst { background: #fdecea; color: var(--bad); } .sev.gain { background: #edf7ee; color: var(--good); }
-.story { background: #fffdf6; border: 1px solid #f1e2b8; border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; font-size: 14.5px; }
-.story b { font-weight: 700; }
-.story .hint { margin-top: 6px; color: #7a4f00; font-size: 13px; }
 .tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 10px; font-weight: 600; vertical-align: middle; }
 .tag.obs { background: var(--obs); color: #1a4f8f; } .tag.calc { background: var(--calc); color: #1d6b28; } .tag.hyp { background: var(--hyp); color: #8a4b00; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-@media (max-width: 1300px) { .grid2 { grid-template-columns: 1fr; } }
-.chart { width: 100%; }
+@media (max-width: 1100px) { .grid2 { grid-template-columns: 1fr; } }
 .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
-.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--text-secondary); margin: 4px 0 6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; margin: 4px 0 6px; }
 .legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--c); margin-right: 5px; vertical-align: -2px; }
 .legend span.line::before { height: 3px; vertical-align: 3px; }
-.note { font-size: 12px; color: var(--text-secondary); margin: 6px 0 0; }
 .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
-.tabs button { padding: 7px 14px; border: 1px solid var(--border); background: var(--surface-1); border-radius: 8px; cursor: pointer; font: inherit; font-weight: 600; color: var(--text-secondary); }
-.tabs button.on { background: #0f2a4a; color: #fff; border-color: #0f2a4a; }
+.tabs button { padding: 9px 16px; border: 1px solid var(--border); background: var(--surface-1); border-radius: 8px; cursor: pointer; font: inherit; font-weight: 700; color: var(--text-secondary); }
+.tabs button.on { background: var(--navy); color: #fff; border-color: var(--navy); }
 .tab { display: none; } .tab.on { display: block; }
 .pass { color: var(--good); font-weight: 700; } .fail { color: var(--bad); font-weight: 700; }
 #tip { position: fixed; pointer-events: none; background: #191919; color: #fff; padding: 6px 9px; border-radius: 6px; font-size: 12px; display: none; z-index: 10; white-space: pre; }
-.formula { font-family: ui-monospace, Menlo, Consolas, monospace; background: #f3f4f6; padding: 2px 6px; border-radius: 4px; }
 td.neg { color: var(--bad); } td.pos { color: var(--good); }
+.story { background: #fffdf6; border: 1px solid #f1e2b8; border-radius: 12px; padding: 14px 18px; margin-bottom: 14px; }
+.story .hint { margin-top: 6px; color: #7a4f00; font-size: 14px; }
 .prose p, .prose li { max-width: 900px; }
+.empty { text-align: center; padding: 30px; color: var(--text-secondary); }
 </style>
 </head>
 <body>
@@ -90,47 +129,65 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
   &nbsp;<span class="tag obs">Observed</span> SNB data &nbsp;<span class="tag calc">Calculated</span> by the tool &nbsp;<span class="tag hyp">Hypothetical</span> invented insurer, forward scenarios, trades</p>
 </header>
 
-<div class="layout">
-<aside>
-  <div class="panel">
-    <h2>Decision inputs</h2>
-    <label>1. Which way could rates move?</label>
-    <div class="seg" id="dirSeg"><button data-d="fall" class="on">Rates fall ↓</button><button data-d="rise">Rates rise ↑</button></div>
-    <label>2. Which move do you want to protect against? <small>(result for your balance sheet, no hedge). Pick the shape that matches your view: the bars show how much each maturity moves, 1y on the left to 30y on the right.</small></label>
-    <div class="sclist" id="scList"></div>
-    <div id="customBox" style="display:none">
-      <label>Custom move <small>(bp, same at every maturity)</small></label>
-      <input type="number" id="customBp" value="-50" step="5">
-    </div>
-    <input type="hidden" id="scMain" value="A">
-    <label>3. And if rates go the other way instead? <small>(this shows what the protection costs you)</small></label>
-    <select id="scAlt"></select>
-    <label>Hedge type</label>
-    <select id="hedge"></select>
-    <label>Hedge ratio: <span id="ratioOut">100%</span> <small>(0-200% of the hedge)</small></label>
-    <input type="range" id="ratio" min="0" max="200" step="5" value="100">
-    <label>History window for the PCA <small>(defines "typical" moves)</small></label>
-    <select id="win"></select>
-    <div id="winCustom" class="row2" style="display:none">
-      <div><label>From</label><input type="month" id="winA" value="2008-01" min="1998-01" max="2026-11"></div>
-      <div><label>To</label><input type="month" id="winB" value="2021-12" min="1998-01" max="2026-11"></div>
-    </div>
-  </div>
-  <div class="panel">
-    <h2>Balance sheet <span class="tag hyp">Hypothetical</span></h2>
-    <p class="note" style="margin-top:0">Present values in CHF million at today's curve (30 Nov 2026). Bonds = Confederation bonds held. Promises = pension payments owed.</p>
-    <table class="bs"><thead><tr><th>Maturity</th><th>Bonds</th><th>Promises</th></tr></thead><tbody id="bsBody"></tbody>
-    <tfoot><tr><th>Total</th><th id="sumA"></th><th id="sumL"></th></tr></tfoot></table>
-    <button class="btn" id="reset">Reset to default insurer</button>
-  </div>
-</aside>
+<div class="wrap">
+  <div class="scbar" id="scbar"></div>
 
-<main>
-  <div class="msgs" id="msgs"></div>
-  <div id="results">
+  <section class="panel" id="wizard">
+    <h2 id="wizTitle">Build a scenario</h2>
+    <div class="progress" id="progress"></div>
+
+    <div class="step" data-s="1"><div class="head"><div class="num">1</div><div><div class="q">Which way could rates move?</div><div class="sum"></div></div><button class="btn chg">Change</button></div>
+      <div class="body">
+        <div class="seg" id="dirSeg"><button data-d="fall">Rates fall ↓</button><button data-d="rise">Rates rise ↑</button></div>
+      </div></div>
+
+    <div class="step" data-s="2"><div class="head"><div class="num">2</div><div><div class="q">Which move do you want to protect against?</div><div class="sum"></div></div><button class="btn chg">Change</button></div>
+      <div class="body">
+        <p class="note" style="margin-top:0">Each option is a real or hypothetical move of the Swiss curve. The number on the right is what it would do to your surplus today, without any hedge. Pick the shape that matches your view: the bars show how much each maturity moves, 1 year on the left to 30 years on the right.</p>
+        <div class="cards" id="scList"></div>
+        <button class="btn primary next" data-next="2">Next →</button>
+      </div></div>
+
+    <div class="step" data-s="3"><div class="head"><div class="num">3</div><div><div class="q">And if rates go the other way instead?</div><div class="sum"></div></div><button class="btn chg">Change</button></div>
+      <div class="body">
+        <p class="note" style="margin-top:0">This is the comparison case: it shows what your protection costs you if rates move the opposite way.</p>
+        <div class="cards" id="altList"></div>
+        <button class="btn primary next" data-next="3">Next →</button>
+      </div></div>
+
+    <div class="step" data-s="4"><div class="head"><div class="num">4</div><div><div class="q">What are your current portfolio positions?</div><div class="sum"></div></div><button class="btn chg">Change</button></div>
+      <div class="body">
+        <p class="note" style="margin-top:0">Present values in CHF at today's curve (30 Nov 2026). Bonds = Confederation bonds the insurer holds. Promises = pension payments it owes. Untick a maturity to set both to zero. <span class="tag hyp">Hypothetical insurer</span></p>
+        <div class="tw"><table class="bs"><thead><tr><th>Maturity</th><th>Bonds (CHF)</th><th>Promises (CHF)</th></tr></thead><tbody id="bsBody"></tbody>
+        <tfoot><tr><th>Total</th><th id="sumA"></th><th id="sumL"></th></tr><tr><th>Surplus (bonds − promises)</th><th id="sumS" colspan="2"></th></tr></tfoot></table></div>
+        <div class="genrow"><button class="btn" id="reset">Reset to default insurer</button><button class="btn primary" data-next="4">Next →</button></div>
+        <div class="msgs" id="bsMsgs"></div>
+      </div></div>
+
+    <div class="step" data-s="5"><div class="head"><div class="num">5</div><div><div class="q">How do you want to hedge?</div><div class="sum"></div></div><button class="btn chg">Change</button></div>
+      <div class="body">
+        <div class="cards" id="hedgeList"></div>
+        <p style="margin:14px 0 4px"><b>How much of this hedge? <span id="ratioOut">100%</span></b> <small>(0% = no protection, 100% = the full hedge, up to 200%)</small></p>
+        <input type="range" id="ratio" min="0" max="200" step="5" value="100">
+        <details class="adv"><summary>Advanced: history window for the PCA (standard: full 1998-2026)</summary>
+          <p class="note">Which past months define the "typical" movements and the monthly risk. Leave it on the full period unless you want to test robustness.</p>
+          <select id="win"></select>
+          <span id="winCustom" style="display:none"> From <input type="month" id="winA" value="2008-01" min="1998-01" max="2026-11"> to <input type="month" id="winB" value="2021-12" min="1998-01" max="2026-11"></span>
+        </details>
+      </div></div>
+
+    <div class="msgs" id="msgs"></div>
+    <div class="genrow">
+      <button class="btn primary big" id="generate" disabled>Generate scenario</button>
+      <button class="btn" id="cancelEdit" style="display:none">Cancel</button>
+      <span id="genHint" class="note" style="margin:0"></span>
+    </div>
+  </section>
+
+  <div id="results" style="display:none">
   <div class="tabs" id="tabs">
-    <button data-t="t1" class="on">1 · Scenario impact</button>
-    <button data-t="t2">2 · Hedge decision</button>
+    <button data-t="t1" class="on">1 · What happens to the surplus</button>
+    <button data-t="t2">2 · The hedge decision</button>
     <button data-t="t3">3 · Risk and the 3 movements</button>
     <button data-t="t4">4 · Validation</button>
     <button data-t="t5">How it works</button>
@@ -143,13 +200,13 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
       <div class="panel"><h2>The curve before and after <span class="tag obs">Observed</span> today + <span class="tag hyp">scenario</span></h2><div id="legCurve" class="legend"></div><div class="chart" id="chCurve"></div>
         <p class="note">Spot rates of Confederation bonds (% per year). Today = SNB curve of 30 Nov 2026.</p></div>
       <div class="panel"><h2>Change in surplus, three ways <span class="tag calc">Calculated</span></h2><div id="legWays" class="legend"></div><div class="chart" id="chWays"></div>
-        <p class="note">Duration-only: every maturity moves by the average move. First-order: gradient · move (each maturity separately). Exact: every cash flow repriced on the new curve (includes convexity). The exact number is the one to report.</p></div>
+        <p class="note">Chart in CHF million. Duration-only: every maturity moves by the average move. First-order: gradient · move (each maturity separately). Exact: every cash flow repriced on the new curve (includes convexity). The exact number is the one to report.</p></div>
     </div>
     <div class="grid2">
       <div class="panel"><h2>Where the change comes from: the 3 movements <span class="tag calc">Calculated</span></h2><div id="legParts" class="legend"></div><div class="chart" id="chParts"></div>
-        <p class="note">First-order change split into level, slope, curvature and the 9 remaining movements: e<sub>k</sub> · f<sub>k</sub>, with e = Vᵀg (exposure) and f = VᵀΔy (size of each movement in the scenario). The parts add up exactly to the first-order total.</p></div>
-      <div class="panel"><h2>All scenarios at a glance <span class="tag calc">Calculated</span></h2><div id="tblAll"></div>
-        <p class="note">Exact change in surplus (CHF m), with and without the selected hedge at the chosen ratio. "Bonds alone" is what a view that ignores the promises would report.</p></div>
+        <p class="note">Chart in CHF million. First-order change split into level, slope, curvature and the 9 remaining movements: e<sub>k</sub> · f<sub>k</sub>, with e = Vᵀg (exposure) and f = VᵀΔy (size of each movement in the scenario). The parts add up exactly to the first-order total.</p></div>
+      <div class="panel"><h2>All moves at a glance <span class="tag calc">Calculated</span></h2><div id="tblAll"></div>
+        <p class="note">Exact change in surplus, with and without your hedge. "Bonds alone" is what a view that ignores the promises would report.</p></div>
     </div>
   </section>
 
@@ -157,7 +214,7 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
     <div class="story" id="story2"></div>
     <div class="tiles" id="tiles2"></div>
     <div class="grid2" style="margin-top:16px">
-      <div class="panel"><h2>The decision: protection in one scenario vs gain given up in the other</h2><div id="legTrade" class="legend"></div><div class="chart" id="chTrade"></div>
+      <div class="panel"><h2>The decision: protection in one move vs gain given up in the other</h2><div id="legTrade" class="legend"></div><div class="chart" id="chTrade"></div>
         <p class="note" id="tradeNote"></p></div>
       <div class="panel"><h2>The trades <span class="tag hyp">Hypothetical</span></h2><div id="tblTrades"></div>
         <h3>Exposure to each movement after the hedge</h3><div id="tblExpo"></div>
@@ -171,14 +228,14 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
       <div class="panel"><h2>Shapes of the 3 typical movements <span class="tag calc">Calculated</span></h2><div id="legLoad" class="legend"></div><div class="chart" id="chLoad"></div>
         <p class="note">Eigenvectors of the covariance matrix Σ of monthly changes (bp) for the chosen window. Level: all maturities move together. Slope: short and long ends move in opposite directions. Curvature: the middle against both ends.</p></div>
       <div class="panel"><h2>Where the surplus is exposed, by maturity <span class="tag calc">Calculated</span></h2><div id="legGrad" class="legend"></div><div class="chart" id="chGrad"></div>
-        <p class="note">CHF m change when the rate at one maturity falls by 1 bp, all others unchanged (key-rate DV01). Surplus = bonds gain minus extra cost of promises = −g.</p></div>
+        <p class="note">Chart in CHF million: change when the rate at one maturity falls by 1 bp, all others unchanged (key-rate DV01). Surplus = bonds gain minus extra cost of promises = −g.</p></div>
     </div>
     <div class="panel"><h2>Risk split and sensitivities <span class="tag calc">Calculated</span></h2><div id="tblRisk"></div></div>
   </section>
 
   <section class="tab" id="t4">
     <div class="panel"><h2>1. Does the tool reproduce the Python reference model?</h2>
-      <p class="note" style="margin-top:0">Computed live with the default insurer and the full window (independent of the inputs on the left), compared with <code>reference_values_for_tool.csv</code> from step2-step5 Python scripts.</p>
+      <p class="note" style="margin-top:0">Computed live with the default insurer and the full window (independent of the steps you chose), compared with <code>reference_values_for_tool.csv</code> from step2-step5 Python scripts.</p>
       <div id="tblRef"></div></div>
     <div class="panel"><h2>2. Hand-check identity: gᵀΣg = Σ<sub>k</sub> λ<sub>k</sub> e<sub>k</sub>²</h2><div id="ident"></div></div>
     <div class="panel"><h2>3. Invalid and extreme inputs (the 11 cases of step 6)</h2><div id="tblChecks"></div></div>
@@ -189,13 +246,13 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
   <section class="tab prose" id="t5">
     <div class="panel">
       <h2>How to run</h2>
-      <p>Open this HTML file in any browser (Chrome, Safari, Firefox, Edge). Nothing to install, no internet needed: the SNB data and the calculation code are inside the page. Every number is recalculated from the data and the inputs each time you change a control.</p>
-      <h2>What each control does</h2>
+      <p>Open this HTML file in any browser (Chrome, Safari, Firefox, Edge). Nothing to install, no internet needed: the SNB data and the calculation code are inside the page. Every number is recalculated from the data and the inputs each time you generate or confirm a scenario.</p>
+      <h2>What each step does</h2>
       <ul>
-        <li><b>Main / alternative scenario</b>: the curve move applied instantly to today's curve. Observed: real moves from 2019, 2015, 2008, 2022. Hypothetical: A (2019 shape replayed, SNB at 0%) and B (about three SNB hikes: Aug-Dec 2022 shape scaled to +75 bp at 1 year). Custom: same move at every maturity.</li>
-        <li><b>Hedge type</b>: which Confederation bonds the insurer trades. <b>Hedge ratio</b>: how much of that hedge is done (100% = the full hedge).</li>
-        <li><b>History window</b>: which past months define the covariance matrix and the 3 movements (risk and hedges H1-H3 depend on it; scenario replays do not).</li>
-        <li><b>Balance sheet</b>: the insurer's bonds and promises by maturity. Any change recalculates everything.</li>
+        <li><b>Steps 1 to 3, direction, main and second scenario</b>: the curve move applied instantly to today's curve. Observed: real moves from 2019, 2015, 2008, 2022. Hypothetical: A (2019 shape replayed, SNB at 0%) and B (about three SNB hikes: Aug-Dec 2022 shape scaled to +75 bp at 1 year). Custom: same move at every maturity.</li>
+        <li><b>Step 5, hedge</b>: which Confederation bonds the insurer trades. <b>Hedge ratio</b>: how much of that hedge is done (100% = the full hedge).</li>
+        <li><b>History window</b> (step 5, advanced): which past months define the covariance matrix and the 3 movements (risk and hedges H1-H3 depend on it; scenario replays do not).</li>
+        <li><b>Step 4, positions</b>: the insurer's bonds and promises by maturity. A maturity can be switched off with its checkbox.</li><li><b>Generate scenario</b>: saves the choices as Scenario 1, 2, ... at the top. Edit reopens the steps; Confirm changes updates that scenario</li>
       </ul>
       <h2>The method in five lines</h2>
       <ol>
@@ -215,13 +272,12 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
       <p class="note">Data: Swiss National Bank data portal (data.snb.ch), cubes rendoblid and rendeiduebd, retrieved 3 Dec 2026. Model: Matt &amp; Mattia Colombo, MEF project HEC Lausanne, Dec 2026.</p>
     </div>
   </section>
+
   </div>
-</main>
 </div>
 <div id="tip"></div>
 
-<script>
-const SNB_CSV = `month,date,1J,2J,3J,4J,5J,6J,7J,8J,9J,10J,20J,30J
+<script>const SNB_CSV = `month,date,1J,2J,3J,4J,5J,6J,7J,8J,9J,10J,20J,30J
 1997-12,1997-12-31,1.658,1.883,2.136,2.384,2.614,2.821,3.006,3.171,3.316,3.445,4.167,4.445
 1998-01,1998-01-30,1.407,1.583,1.809,2.039,2.256,2.455,2.636,2.801,2.949,3.084,3.917,4.284
 1998-02,1998-02-27,1.128,1.369,1.619,1.86,2.084,2.291,2.481,2.656,2.816,2.964,3.936,4.408
@@ -569,8 +625,7 @@ const SNB_CSV = `month,date,1J,2J,3J,4J,5J,6J,7J,8J,9J,10J,20J,30J
 2026-08,2026-08-31,0.007,0.078,0.145,0.207,0.263,0.314,0.36,0.401,0.437,0.469,0.611,0.59
 2026-09,2026-09-30,0.17,0.287,0.359,0.411,0.453,0.489,0.519,0.546,0.568,0.586,0.627,0.553
 2026-10,2026-10-30,0.128,0.238,0.307,0.355,0.392,0.422,0.448,0.47,0.489,0.505,0.558,0.508
-2026-11,2026-11-30,0.259,0.376,0.434,0.469,0.494,0.515,0.534,0.552,0.568,0.583,0.657,0.641`;
-</script>
+2026-11,2026-11-30,0.259,0.376,0.434,0.469,0.494,0.515,0.534,0.552,0.568,0.583,0.657,0.641`;</script>
 <script>
 // Yield-curve risk X-ray: calculation engine (port of step2_pca.py ... step6_validation.py).
 // Pure functions, no DOM. Used by the web page and by test_engine.js (Node).
@@ -915,89 +970,14 @@ const fmt = (v, d = 1) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toLoc
 const fmtU = (v, d = 1) => v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }).replace("-", "−");
 const cls = (v) => (v < -0.05 ? "neg" : v > 0.05 ? "pos" : "");
 
-// ---------- controls ----------
-const DIRS = { fall: ["A", "2008", "2015"], rise: ["B", "2022"] };
-const NAME = { A: "2019 shape (A)", "2008": "2008 crisis", "2015": "2015 negative rates", B: "SNB hikes (B)", "2022": "2022 inflation shock", custom: "Custom move" };
-const DESC = {
-  A: "SNB stays at 0%. Same move as Dec 2018 to Aug 2019 (record lows, investors rush into safe long bonds), replayed from today.",
-  "2008": "The SNB cuts its rate in a crisis. Real move of Jun to Dec 2008.",
-  "2015": "Real move of Nov 2014 to Jan 2015 (negative rates, end of EUR/CHF floor).",
-  B: "About 3 SNB hikes, 1-year +75 bp (shape of Aug to Dec 2022). Partly priced by markets for 2027.",
-  "2022": "Real move of Dec 2021 to Jun 2022 (inflation shock).",
-  custom: "Same move at every maturity, size typed below.",
-};
-let dir = "fall";
-const SHAPE = { A: "long rates fall most", "2008": "short rates fall most", "2015": "all rates fall about the same",
-  B: "all rates rise about the same", "2022": "long rates rise most" };
-function miniMove(dy) {
-  // small bar chart of the move at each maturity (bp), same scale for every scenario
-  const W = 200, H = 40, allNeg = dy.every((v) => v <= 0), allPos = dy.every((v) => v >= 0);
-  const mid = allNeg ? 1 : allPos ? H - 1 : H / 2, sc = (allNeg || allPos ? H - 2 : H / 2 - 1) / 200, bw = W / 12;
-  let s = `<line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="#c8cdd4"/>`;
-  dy.forEach((v, i) => {
-    const h = Math.min(Math.abs(v), 200) * sc, y = v < 0 ? mid : mid - h;
-    s += `<rect x="${i * bw + 1}" y="${y}" width="${bw - 2}" height="${Math.max(h, 0.5)}" rx="1.5" fill="${v < 0 ? "#257de0" : "#f47230"}" data-tip="${E.MAT_LABEL[i]}: ${fmt(v, 0)} bp"/>`;
-  });
-  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block;margin:4px 0 2px">${s}</svg>`;
+// ---------- full CHF amounts (engine works in CHF million) ----------
+const grp = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+function chf(m, signed = true, step = 0.1) {
+  const v = Math.round(m / step) * step * 1e6;
+  const sg = v > 0.5 ? (signed ? "+" : "") : v < -0.5 ? "−" : "";
+  return `CHF\u00a0${sg}${grp(Math.abs(v))}`;
 }
-function fillAlt() {
-  const other = dir === "fall" ? "rise" : "fall";
-  $("scAlt").innerHTML = DIRS[other].map((k) => `<option value="${k}">${NAME[k]} [${SC[k].kind}]</option>`).join("");
-}
-fillAlt(); $("scAlt").value = "B";
-$("dirSeg").addEventListener("click", (ev) => {
-  const b = ev.target.closest("button"); if (!b || b.dataset.d === dir) return;
-  dir = b.dataset.d;
-  document.querySelectorAll("#dirSeg button").forEach((x) => x.classList.toggle("on", x === b));
-  $("scMain").value = "__worst__";
-  fillAlt();
-  update();
-});
-$("scList").addEventListener("change", (ev) => { if (ev.target.name === "sc") { $("scMain").value = ev.target.value; update(); } });
-function renderList(A, L) {
-  let ex = {};
-  try {
-    const m = E.buildModel(D, { A, L, window: E.WINDOWS.full, ratio: 1, hedge: "none" });
-    for (const k of [...DIRS.fall, ...DIRS.rise]) ex[k] = m.unhedged.impact(SC[k].dy).exact;
-  } catch (e) { ex = null; }
-  let keys = DIRS[dir].slice();
-  if ($("scMain").value === "__worst__" || !(keys.includes($("scMain").value) || $("scMain").value === "custom")) $("scMain").value = keys[0];
-  const neg = ex ? keys.filter((k) => ex[k] < 0) : [];
-  const sevName = (k) => {
-    if (!ex) return ["", ""];
-    if (ex[k] >= 0) return ["gain for you", "gain"];
-    const i = neg.indexOf(k), n = neg.length;
-    const names = n >= 3 ? ["worst case", "medium", "mild"] : n === 2 ? ["worst case", "milder"] : ["loss"];
-    return [names[Math.min(i, names.length - 1)], i === 0 ? "worst" : ""];
-  };
-  const cur = $("scMain").value;
-  $("scList").innerHTML = keys.map((k) => {
-    const [sv, sc] = sevName(k);
-    return `<label class="sci ${cur === k ? "on" : ""}"><input type="radio" name="sc" value="${k}" ${cur === k ? "checked" : ""}><div style="flex:1"><div class="top"><span><b>${NAME[k]}</b>${sv ? `<span class="sev ${sc}">${sv}</span>` : ""}</span><span class="num">${ex ? fmt(ex[k], 0) + "m" : ""}</span></div><div class="shape">Shape: <b>${SHAPE[k]}</b> · 2y ${fmt(SC[k].dy[1], 0)}, 10y ${fmt(SC[k].dy[9], 0)}, 30y ${fmt(SC[k].dy[11], 0)} bp</div>${miniMove(SC[k].dy)}<div class="d">${DESC[k]} <span class="tag ${SC[k].kind === "observed" ? "obs" : "hyp"}">${SC[k].kind}</span></div></div></label>`;
-  }).join("") + (ex && keys.every((k) => ex[k] >= 0) ? `<div class="note" style="color:#1d6b28">For this balance sheet, every move in this direction is a gain: there is nothing to protect against here. Protection matters if rates move the other way.</div>` : "") + `<label class="sci ${cur === "custom" ? "on" : ""}"><input type="radio" name="sc" value="custom" ${cur === "custom" ? "checked" : ""}><div style="flex:1"><div class="top"><b>Custom move</b></div><div class="d">${DESC.custom} <span class="tag hyp">hypothetical</span></div></div></label>`;
-}
-$("hedge").innerHTML = Object.entries(E.HEDGES).map(([k, h]) => `<option value="${k}">${h.label}</option>`).join("");
-$("hedge").value = "none";
-$("win").innerHTML = Object.entries(E.WINDOWS).map(([k, w]) => `<option value="${k}">${w.label}</option>`).join("") + `<option value="custom">Custom months</option>`;
-$("bsBody").innerHTML = E.MAT_LABEL.map((m, i) => `<tr><td>${m}</td><td><input type="number" step="10" id="a${i}"></td><td><input type="number" step="10" id="l${i}"></td></tr>`).join("");
-function resetBS() { E.DEFAULT_A.forEach((v, i) => ($("a" + i).value = v)); E.DEFAULT_L.forEach((v, i) => ($("l" + i).value = v)); }
-resetBS();
-$("reset").onclick = () => { resetBS(); update(); };
-document.querySelectorAll("input, select").forEach((el) => el.addEventListener("input", update));
-$("tabs").addEventListener("click", (ev) => {
-  const b = ev.target.closest("button"); if (!b) return;
-  document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("on", x === b));
-  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.id === b.dataset.t));
-});
-
-// ---------- tooltip ----------
-const tip = $("tip");
-document.addEventListener("mousemove", (ev) => {
-  const t = ev.target.closest && ev.target.closest("[data-tip]");
-  if (!t) { tip.style.display = "none"; return; }
-  tip.textContent = t.dataset.tip; tip.style.display = "block";
-  tip.style.left = Math.min(ev.clientX + 14, window.innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = ev.clientY + 14 + "px";
-});
+const parseCHF = (t) => { const c = String(t).replace(/CHF/i, "").replace(/['’\s,]/g, ""); return c === "" ? NaN : Number(c); };
 
 // ---------- tiny SVG charts ----------
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
@@ -1043,7 +1023,7 @@ function lineChart(id, { x, xLabels, series, yLabel, xTitle, vline }) {
   // hover columns
   x.forEach((v, i) => {
     const left = i ? (sx(x[i - 1]) + sx(v)) / 2 : P.l, right = i < x.length - 1 ? (sx(x[i + 1]) + sx(v)) / 2 : W - P.r;
-    const txt = `${xLabels[i] || v}\n` + series.map((se) => `${se.name}: ${fmtU(se.values[i], se.dec ?? 2)}`).join("\n");
+    const txt = `${xLabels[i] || v}\n` + series.map((se) => `${se.name}: ${se.money ? chf(se.values[i]) : fmtU(se.values[i], se.dec ?? 2)}`).join("\n");
     s += `<rect x="${left}" y="${P.t}" width="${right - left}" height="${H - P.t - P.b}" fill="transparent" data-tip="${esc(txt)}"/>`;
   });
   $(id).innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img">${s}</svg>`;
@@ -1065,7 +1045,7 @@ function barChart(id, { groups, series, yLabel, unit = "CHF m" }) {
       const path = v >= 0
         ? `M${x},${y2} V${y1 + r} Q${x},${y1} ${x + r},${y1} H${x + bw - 2 - r} Q${x + bw - 2},${y1} ${x + bw - 2},${y1 + r} V${y2} Z`
         : `M${x},${y1} V${y2 - r} Q${x},${y2} ${x + r},${y2} H${x + bw - 2 - r} Q${x + bw - 2},${y2} ${x + bw - 2},${y2 - r} V${y1} Z`;
-      s += `<path d="${path}" fill="${se.color}" ${se.outline ? `stroke="#191919" stroke-width="1.5"` : ""} data-tip="${esc(`${g.replace("\n", " ")}\n${se.name}: ${fmt(v)} ${unit}`)}"/>`;
+      s += `<path d="${path}" fill="${se.color}" ${se.outline ? `stroke="#191919" stroke-width="1.5"` : ""} data-tip="${esc(`${g.replace("\n", " ")}\n${se.name}: ${unit.startsWith("CHF m") ? chf(v) + (unit.includes("per bp") ? " per bp" : "") : fmt(v) + " " + unit}`)}"/>`;
       if (se.label) s += `<text x="${x + (bw - 2) / 2}" y="${v >= 0 ? y1 - 4 : y2 + 12}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${COLORS.ink}">${fmt(v, 0)}</text>`;
     });
   });
@@ -1076,33 +1056,235 @@ function table(id, head, rows) {
   $(id).innerHTML = `<div class="tw"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => (typeof c === "object" && c !== null ? `<td class="${c.c || ""}">${c.v}</td>` : `<td>${c}</td>`)).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 
-// ---------- main update ----------
-function readInputs() {
-  const num = (id) => { const t = $(id).value.trim(); return t === "" ? NaN : Number(t); };
-  const A = E.MAT.map((_, i) => num("a" + i)), L = E.MAT.map((_, i) => num("l" + i));
-  const ratioPct = Number($("ratio").value);
-  const wk = $("win").value;
-  const window = wk === "custom" ? { a: $("winA").value, b: $("winB").value, label: `${$("winA").value} to ${$("winB").value}` } : E.WINDOWS[wk];
-  const custom = num("customBp");
-  const scen = (k) => (k === "custom"
-    ? { dy: new Array(12).fill(custom), kind: "hypothetical", label: `Custom parallel move ${fmt(custom, 0)} bp` }
-    : SC[k]);
-  return { A, L, ratio: ratioPct / 100, window, main: scen($("scMain").value), alt: scen($("scAlt").value),
-    mainKey: $("scMain").value, altKey: $("scAlt").value, hedge: $("hedge").value, custom };
+
+// ---------- tooltip ----------
+const tip = $("tip");
+document.addEventListener("mousemove", (ev) => {
+  const t = ev.target.closest && ev.target.closest("[data-tip]");
+  if (!t) { tip.style.display = "none"; return; }
+  tip.textContent = t.dataset.tip; tip.style.display = "block";
+  tip.style.left = Math.min(ev.clientX + 14, window.innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = ev.clientY + 14 + "px";
+});
+
+// ---------- scenario and hedge descriptions ----------
+const DIRS = { fall: ["A", "2008", "2015"], rise: ["B", "2022"] };
+const NAME = { A: "2019 shape (A)", "2008": "2008 crisis", "2015": "2015 negative rates", B: "SNB hikes (B)", "2022": "2022 inflation shock", custom: "Custom move" };
+const SHAPE = { A: "long rates fall most", "2008": "short rates fall most", "2015": "all rates fall about the same",
+  B: "all rates rise about the same", "2022": "long rates rise most" };
+const DESC = {
+  A: "SNB stays at 0%. Same move as Dec 2018 to Aug 2019 (record lows, investors rush into safe long bonds), replayed from today.",
+  "2008": "The SNB cuts its rate in a crisis. Real move of Jun to Dec 2008.",
+  "2015": "Real move of Nov 2014 to Jan 2015 (negative rates, end of EUR/CHF floor).",
+  B: "About 3 SNB hikes, 1-year +75 bp (shape of Aug to Dec 2022). Partly priced by markets for 2027.",
+  "2022": "Real move of Dec 2021 to Jun 2022 (inflation shock).",
+};
+const HEDGE_DESC = {
+  none: "Keep the portfolio as it is. Useful as the starting point.",
+  dur10: "The classic method: sell 1-5y bonds and buy 10-year bonds until the total rate sensitivity of bonds and promises match.",
+  dur30: "Same classic method, but buying 30-year bonds instead of 10-year.",
+  H1: "Cancel the exposure to the level movement: sell 1-5y bonds and buy 30-year bonds (same amount, no cash needed).",
+  H2: "Cancel level and slope: sell 1-5y bonds and buy 30-year bonds (releases cash).",
+  H3: "Cancel level, slope and curvature: sell 1-5y bonds, buy 10-year and 30-year bonds.",
+};
+function miniMove(dy) {
+  const W = 200, H = 40, allNeg = dy.every((v) => v <= 0), allPos = dy.every((v) => v >= 0);
+  const mid = allNeg ? 1 : allPos ? H - 1 : H / 2, sc = (allNeg || allPos ? H - 2 : H / 2 - 1) / 200, bw = W / 12;
+  let s = `<line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="#c8cdd4"/>`;
+  dy.forEach((v, i) => {
+    const h = Math.min(Math.abs(v), 200) * sc, y = v < 0 ? mid : mid - h;
+    s += `<rect x="${i * bw + 1}" y="${y}" width="${bw - 2}" height="${Math.max(h, 0.5)}" rx="1.5" fill="${v < 0 ? "#257de0" : "#f47230"}" data-tip="${E.MAT_LABEL[i]}: ${fmt(v, 0)} bp"/>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block;margin:6px 0 2px">${s}</svg>`;
 }
 
-const short = (sc, key) => key === "custom" ? sc.label.replace("Custom parallel move", "Custom") : NAME[key];
+// ---------- state ----------
+const freshState = () => ({ dir: null, main: null, alt: null, custom: -50, A: E.DEFAULT_A.slice(), L: E.DEFAULT_L.slice(),
+  on: new Array(12).fill(true), hedge: null, ratio: 100, win: "full", winA: "2008-01", winB: "2021-12" });
+let st = freshState();
+let done = {};
+let stepOpen = 1;
+let saved = [];          // [{ name, st }]
+let active = -1;
+let editing = -1;        // index of the saved scenario being edited, -1 = new
 
-function update() {
-  $("ratioOut").textContent = $("ratio").value + "%";
-  $("winCustom").style.display = $("win").value === "custom" ? "grid" : "none";
-  { const n = (id) => { const t = $(id).value.trim(); return t === "" ? NaN : Number(t); };
-    renderList(E.MAT.map((_, i) => n("a" + i)), E.MAT.map((_, i) => n("l" + i))); }
-  $("customBox").style.display = $("scMain").value === "custom" ? "block" : "none";
-  const inp = readInputs();
-  $("sumA").textContent = fmtU(E.sum(inp.A.map((v) => v || 0)), 0);
-  $("sumL").textContent = fmtU(E.sum(inp.L.map((v) => v || 0)), 0);
+const effA = (s) => s.A.map((v, i) => (s.on[i] ? v : 0));
+const effL = (s) => s.L.map((v, i) => (s.on[i] ? v : 0));
+function scen(s, k) { return k === "custom" ? { dy: new Array(12).fill(s.custom), kind: "hypothetical", label: `Custom move ${fmt(s.custom, 0)} bp` } : SC[k]; }
+const nameOf = (s, k) => (k === "custom" ? `Custom move (${fmt(s.custom, 0)} bp)` : NAME[k]);
+function inputsOf(s) {
+  const window = s.win === "custom" ? { a: s.winA, b: s.winB, label: `${s.winA} to ${s.winB}` } : E.WINDOWS[s.win];
+  return { A: effA(s), L: effL(s), ratio: s.ratio / 100, window, main: scen(s, s.main), alt: scen(s, s.alt),
+    mainKey: s.main, altKey: s.alt, hedge: s.hedge || "none" };
+}
+function impactsNoHedge(s) {
+  try {
+    const m = E.buildModel(D, { A: effA(s), L: effL(s), window: E.WINDOWS.full, ratio: 1, hedge: "none" });
+    const o = {}; for (const k of [...DIRS.fall, ...DIRS.rise]) o[k] = m.unhedged.impact(SC[k].dy).exact;
+    o.custom = m.unhedged.impact(new Array(12).fill(s.custom)).exact;
+    return o;
+  } catch (e) { return null; }
+}
+const other = (d) => (d === "fall" ? "rise" : "fall");
 
+// ---------- wizard rendering ----------
+const STEP_NAMES = ["Direction", "Move to protect against", "Other direction", "Portfolio", "Hedge"];
+function nextOpen(k) {
+  for (let j = k + 1; j <= 5; j++) if (!done[j]) return j;
+  for (let j = 1; j <= 5; j++) if (!done[j]) return j;
+  return 0;
+}
+function advance(k) { done[k] = true; stepOpen = nextOpen(k); renderWizard(); }
+
+function renderWizard() {
+  const ex = impactsNoHedge(st);
+  // progress bar
+  $("progress").innerHTML = STEP_NAMES.map((n, i) => `<div class="${done[i + 1] ? "done" : ""} ${stepOpen === i + 1 ? "cur" : ""}"><div class="bar"></div><div class="t">${i + 1}. ${n}</div></div>`).join("");
+  // summaries
+  const sums = {
+    1: st.dir ? (st.dir === "fall" ? "Rates fall ↓" : "Rates rise ↑") : "",
+    2: st.main ? `${nameOf(st, st.main)}${ex ? ": " + chf(ex[st.main]) + " (no hedge)" : ""}` : "",
+    3: st.alt ? `${nameOf(st, st.alt)}${ex ? ": " + chf(ex[st.alt]) + " (no hedge)" : ""}` : "",
+    4: done[4] ? `Bonds ${chf(E.sum(effA(st)), false)} · promises ${chf(E.sum(effL(st)), false)} · surplus ${chf(E.sum(effA(st)) - E.sum(effL(st)), false)}` : "",
+    5: st.hedge ? `${E.HEDGES[st.hedge].label}, at ${st.ratio}%` : "",
+  };
+  document.querySelectorAll(".step").forEach((el) => {
+    const k = Number(el.dataset.s);
+    const isOpen = stepOpen === k, isDone = !!done[k];
+    const reachable = isDone || isOpen || k === 1 || done[k - 1];
+    el.className = `step ${isOpen ? "open" : ""} ${isDone && !isOpen ? "done" : ""} ${!reachable ? "locked" : ""}`;
+    el.querySelector(".sum").textContent = isOpen || !isDone ? "" : sums[k];
+    el.querySelector(".chg").style.display = isDone && !isOpen ? "" : "none";
+  });
+  // step 1
+  document.querySelectorAll("#dirSeg button").forEach((b) => b.classList.toggle("on", b.dataset.d === st.dir));
+  // step 2: list in fixed order + custom
+  const sevOf = (keys) => {
+    const neg = ex ? keys.filter((k) => ex[k] < 0).sort((a, b) => ex[a] - ex[b]) : [];
+    return (k) => {
+      if (!ex) return ["", ""];
+      if (ex[k] >= 0) return ["gain for you", "gain"];
+      const i = neg.indexOf(k), n = neg.length;
+      const names = n >= 3 ? ["worst case", "medium", "mild"] : n === 2 ? ["worst case", "milder"] : ["loss"];
+      return [names[Math.min(i, names.length - 1)], i === 0 ? "worst" : ""];
+    };
+  };
+  const card = (group, k, sel, sev) => {
+    const [sv, sc] = sev ? sev(k) : ["", ""];
+    return `<label class="card ${sel === k ? "on" : ""}"><input type="radio" name="${group}" value="${k}" ${sel === k ? "checked" : ""}><div style="flex:1">
+      <div class="top"><span class="ttl">${NAME[k]}${sv ? `<span class="sev ${sc}">${sv}</span>` : ""}</span><span class="res">${ex ? chf(ex[k]) : ""}</span></div>
+      <div class="d">Shape: <b>${SHAPE[k]}</b> · 2y ${fmt(SC[k].dy[1], 0)}, 10y ${fmt(SC[k].dy[9], 0)}, 30y ${fmt(SC[k].dy[11], 0)} bp</div>${miniMove(SC[k].dy)}
+      <div class="d">${DESC[k]} <span class="tag ${SC[k].kind === "observed" ? "obs" : "hyp"}">${SC[k].kind}</span></div></div></label>`;
+  };
+  if (st.dir && stepOpen === 2) {
+    const keys = DIRS[st.dir];
+    $("scList").innerHTML = keys.map((k) => card("sc", k, st.main, sevOf(keys))).join("") +
+      `<label class="card custom ${st.main === "custom" ? "on" : ""}"><input type="radio" name="sc" value="custom" ${st.main === "custom" ? "checked" : ""}><div style="flex:1">
+        <div class="top"><span class="ttl">Custom move</span><span class="res" id="customRes">${ex ? chf(ex.custom) : ""}</span></div>
+        <div class="d">The same move at every maturity. Type its size in basis points (100 bp = 1 percentage point; negative = rates fall).</div>
+        <div class="cin"><input type="number" id="customBp" step="5" value="${st.custom}"> bp at every maturity</div>
+        <div class="d"><span class="tag hyp">hypothetical</span></div></div></label>`;
+  }
+  if (st.dir && stepOpen === 3) {
+    const keys = DIRS[other(st.dir)];
+    $("altList").innerHTML = keys.map((k) => card("alt", k, st.alt, sevOf(keys))).join("");
+  }
+  if (stepOpen === 4) renderBS();
+  if (stepOpen === 5) {
+    $("hedgeList").innerHTML = Object.entries(E.HEDGES).map(([k, h]) => `<label class="card ${st.hedge === k ? "on" : ""}"><input type="radio" name="hedge" value="${k}" ${st.hedge === k ? "checked" : ""}><div style="flex:1"><div class="ttl">${h.label}</div><div class="d">${HEDGE_DESC[k]}</div></div></label>`).join("");
+    $("ratio").value = st.ratio; $("ratioOut").textContent = st.ratio + "%";
+    $("win").value = st.win; $("winCustom").style.display = st.win === "custom" ? "" : "none";
+  }
+  const all = [1, 2, 3, 4, 5].every((k) => done[k]);
+  $("generate").disabled = !all;
+  $("generate").textContent = editing >= 0 ? "Confirm changes" : "Generate scenario";
+  $("genHint").textContent = all ? "" : "Answer the 5 questions to generate the scenario.";
+  $("cancelEdit").style.display = saved.length ? "" : "none";
+  $("wizTitle").textContent = editing >= 0 ? `Edit ${saved[editing].name}` : `Build Scenario ${saved.length + 1}`;
+}
+
+function renderBS() {
+  $("bsBody").innerHTML = E.MAT_LABEL.map((m, i) => `<tr class="${st.on[i] ? "" : "off"}">
+    <td><label class="switch"><input type="checkbox" data-on="${i}" ${st.on[i] ? "checked" : ""}> ${m}</label></td>
+    <td><input type="text" inputmode="numeric" data-a="${i}" value="${grp(st.A[i] * 1e6)}" ${st.on[i] ? "" : "disabled"}></td>
+    <td><input type="text" inputmode="numeric" data-l="${i}" value="${grp(st.L[i] * 1e6)}" ${st.on[i] ? "" : "disabled"}></td></tr>`).join("");
+  bsTotals();
+}
+function bsTotals() {
+  const a = E.sum(effA(st).map((v) => v || 0)), l = E.sum(effL(st).map((v) => v || 0));
+  $("sumA").textContent = chf(a, false, 0.000001); $("sumL").textContent = chf(l, false, 0.000001); $("sumS").textContent = chf(a - l, false, 0.000001);
+}
+
+// ---------- wizard events ----------
+$("dirSeg").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button"); if (!b) return;
+  st.dir = b.dataset.d;
+  if (!(DIRS[st.dir].includes(st.main) || st.main === "custom")) {
+    const ex = impactsNoHedge(st);
+    st.main = ex ? DIRS[st.dir].slice().sort((x, y) => ex[x] - ex[y])[0] : DIRS[st.dir][0];
+    done[2] = false;
+  }
+  if (!DIRS[other(st.dir)].includes(st.alt)) { st.alt = st.dir === "fall" ? "B" : "A"; done[3] = false; }
+  advance(1);
+});
+$("scList").addEventListener("change", (ev) => { if (ev.target.name === "sc") { st.main = ev.target.value; renderWizard(); } });
+$("scList").addEventListener("input", (ev) => {
+  if (ev.target.id !== "customBp") return;
+  const v = ev.target.value.trim() === "" ? NaN : Number(ev.target.value);
+  st.custom = v; st.main = "custom";
+  document.querySelectorAll("#scList .card").forEach((c) => c.classList.toggle("on", c.classList.contains("custom")));
+  document.querySelector('#scList input[value="custom"]').checked = true;
+  const ex = impactsNoHedge(st); $("customRes").textContent = ex && !Number.isNaN(v) ? chf(ex.custom) : "";
+});
+$("altList").addEventListener("change", (ev) => { if (ev.target.name === "alt") { st.alt = ev.target.value; renderWizard(); } });
+$("bsBody").addEventListener("input", (ev) => {
+  const t = ev.target;
+  if (t.dataset.a !== undefined) st.A[+t.dataset.a] = parseCHF(t.value) / 1e6;
+  if (t.dataset.l !== undefined) st.L[+t.dataset.l] = parseCHF(t.value) / 1e6;
+  if (t.dataset.on !== undefined) { st.on[+t.dataset.on] = t.checked; renderBS(); return; }
+  bsTotals();
+});
+$("bsBody").addEventListener("focusout", (ev) => {
+  const t = ev.target; if (t.type !== "text") return;
+  const v = parseCHF(t.value); if (!Number.isNaN(v)) t.value = grp(v);
+});
+$("reset").addEventListener("click", () => { st.A = E.DEFAULT_A.slice(); st.L = E.DEFAULT_L.slice(); st.on = new Array(12).fill(true); renderBS(); });
+$("hedgeList").addEventListener("change", (ev) => { if (ev.target.name === "hedge") { st.hedge = ev.target.value; done[5] = true; renderWizard(); } });
+$("ratio").addEventListener("input", () => { st.ratio = Number($("ratio").value); $("ratioOut").textContent = st.ratio + "%"; });
+$("win").innerHTML = Object.entries(E.WINDOWS).map(([k, w]) => `<option value="${k}">${w.label}${k === "full" ? " (standard)" : ""}</option>`).join("") + `<option value="custom">Custom months</option>`;
+$("win").addEventListener("change", () => { st.win = $("win").value; $("winCustom").style.display = st.win === "custom" ? "" : "none"; });
+$("winA").addEventListener("input", () => (st.winA = $("winA").value));
+$("winB").addEventListener("input", () => (st.winB = $("winB").value));
+
+document.querySelectorAll(".next").forEach((b) => b.addEventListener("click", () => tryNext(Number(b.dataset.next))));
+document.querySelector('[data-next="4"]').addEventListener("click", () => tryNext(4));
+function tryNext(k) {
+  if (k === 2) {
+    if (!st.main) return;
+    if (st.main === "custom") {
+      const m = E.validate(D, { shock: new Array(12).fill(st.custom) }).filter((x) => x.startsWith("ERROR"));
+      if (Number.isNaN(st.custom) || m.length) { alertBox("ERROR custom move: type a number of basis points" + (m.length ? " (" + m[0] + ")" : "")); return; }
+    }
+  }
+  if (k === 3 && !st.alt) return;
+  if (k === 4) {
+    const m = E.validate(D, { assets: effA(st), liabs: effL(st) }).filter((x) => x !== "OK");
+    $("bsMsgs").innerHTML = m.map((x) => `<div class="msg-${x.split(" ")[0]}">${esc(x)}</div>`).join("");
+    if (m.some((x) => x.startsWith("ERROR"))) return;
+  }
+  $("msgs").innerHTML = "";
+  advance(k);
+}
+function alertBox(m) { $("msgs").innerHTML = `<div class="msg-ERROR">${esc(m)}</div>`; }
+document.querySelectorAll(".step .head").forEach((h) => h.addEventListener("click", () => {
+  const k = Number(h.parentElement.dataset.s);
+  if (!done[k] || stepOpen === k) return;
+  stepOpen = k; renderWizard();
+}));
+
+// ---------- generate / saved scenarios ----------
+const clone = (o) => JSON.parse(JSON.stringify(o));
+$("generate").addEventListener("click", () => {
+  const inp = inputsOf(st);
   const msgs = [
     ...E.validate(D, { assets: inp.A, liabs: inp.L, window: inp.window, ratio: inp.ratio }),
     ...E.validate(D, { shock: inp.main.dy }).map((m) => m.replace("shock", "protected move")),
@@ -1110,108 +1292,139 @@ function update() {
   ].filter((m) => m !== "OK");
   if (inp.window.a > inp.window.b) msgs.unshift("ERROR window: start month is after end month");
   $("msgs").innerHTML = msgs.map((m) => `<div class="msg-${m.split(" ")[0]}">${esc(m)}</div>`).join("");
-  const hasError = msgs.some((m) => m.startsWith("ERROR"));
-  $("results").style.opacity = hasError ? 0.25 : 1;
-  $("results").style.pointerEvents = hasError ? "none" : "auto";
-  renderValidation();
-  if (hasError) return;
+  if (msgs.some((m) => m.startsWith("ERROR"))) return;
+  if (editing >= 0) { saved[editing].st = clone(st); saved[editing].warn = msgs; active = editing; }
+  else { saved.push({ name: `Scenario ${saved.length + 1}`, st: clone(st), warn: msgs }); active = saved.length - 1; }
+  editing = -1;
+  showResults();
+});
+$("cancelEdit").addEventListener("click", () => { editing = -1; showResults(); });
 
-  let M;
-  try { M = E.buildModel(D, inp); } catch (err) { $("msgs").innerHTML += `<div class="msg-ERROR">ERROR: ${esc(err.message)}</div>`; return; }
+function openWizard(s, isEdit) {
+  st = s; editing = isEdit;
+  done = isEdit >= 0 ? { 1: true, 2: true, 3: true, 4: true, 5: true } : {};
+  stepOpen = isEdit >= 0 ? 0 : 1;
+  $("msgs").innerHTML = ""; $("bsMsgs").innerHTML = "";
+  $("wizard").style.display = ""; $("results").style.display = "none";
+  renderBar(); renderWizard();
+  $("wizard").scrollIntoView({ behavior: "smooth" });
+}
+function showResults() {
+  $("wizard").style.display = "none"; $("results").style.display = "";
+  renderBar();
+  const s = saved[active];
+  $("resMsgs") && ($("resMsgs").innerHTML = "");
+  render(inputsOf(s.st), s);
+}
+function renderBar() {
+  const items = saved.map((s, i) => {
+    const t = s.st;
+    return `<button class="chip ${i === active && editing < 0 && $("results").style.display !== "none" ? "on" : ""}" data-i="${i}"><b>${s.name}</b><span>${nameOf(t, t.main)} vs ${nameOf(t, t.alt)} · ${E.HEDGES[t.hedge].label.split(":")[0]} ${t.hedge === "none" ? "" : t.ratio + "%"}</span></button>`;
+  }).join("");
+  const viewing = $("results").style.display !== "none" && active >= 0;
+  $("scbar").innerHTML = `<span class="lbl">Saved scenarios:</span>${items || '<span class="note" style="margin:0">none yet: answer the questions below and click "Generate scenario".</span>'}
+    <button class="btn" id="newSc">+ New scenario</button>${viewing ? `<button class="btn" id="editSc">Edit ${saved[active].name}</button>` : ""}`;
+  $("scbar").querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => { active = Number(c.dataset.i); editing = -1; showResults(); }));
+  $("newSc").addEventListener("click", () => openWizard(freshState(), -1));
+  if (viewing) $("editSc").addEventListener("click", () => openWizard(clone(saved[active].st), active));
+}
+
+$("tabs").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.id === b.dataset.t));
+});
+
+// ---------- results ----------
+function render(inp, s) {
+  const M = E.buildModel(D, inp);
   const H = M.hedged, U = M.unhedged;
   const rMain = H.impact(inp.main.dy), rAlt = H.impact(inp.alt.dy);
   const uMain = U.impact(inp.main.dy), uAlt = U.impact(inp.alt.dy);
   const hedgeOn = inp.hedge !== "none" && inp.ratio > 0;
-  const nmMain = short(inp.main, inp.mainKey), nmAlt = short(inp.alt, inp.altKey);
-  const tagOf = (sc) => `<span class="tag ${sc.kind === "observed" ? "obs" : "hyp"}">${sc.kind === "observed" ? "Observed move" : "Hypothetical"}</span>`;
+  const ratioTxt = Math.round(inp.ratio * 100) + "%";
+  const nmMain = nameOf(s.st, inp.mainKey), nmAlt = nameOf(s.st, inp.altKey);
+  const pct = (v) => (Math.abs(100 * v / M.surplus0) < 0.5 ? "0" : fmt(100 * v / M.surplus0, 0)) + "%";
+  const tagOf = (sc) => `<span class="tag ${sc.kind === "observed" ? "obs" : "hyp"}">${sc.kind === "observed" ? "observed move" : "hypothetical"}</span>`;
+  const warn = (s.warn || []).map((m) => `<div class="msg-${m.split(" ")[0]}">${esc(m)}</div>`).join("");
 
-  // ---- plain-language story ----
-  const dirOf = (sc) => { const m = E.sum(sc.dy) / 12; return m < 0 ? "fall" : m > 0 ? "rise" : "stay"; };
-  const pct = (v) => fmt(100 * v / M.surplus0, 0) + "%";
-  const say = (v) => (v < 0 ? `<b>loses ${fmtU(-v, 0)}m</b>` : `<b>gains ${fmtU(v, 0)}m</b>`) + ` (${pct(v)} of the surplus)`;
-  const sameDir = dirOf(inp.main) === dirOf(inp.alt);
-  const hint = sameDir ? `<div class="hint">⚠ Both moves go in the same direction, so they show the same side of the story. To see what protection costs, compare a fall with a rise.</div>` : "";
-  const hedgeTxt = hedgeOn ? `With ${esc(E.HEDGES[inp.hedge].label)} at ${$("ratio").value}%: ${esc(nmMain)} → ${say(rMain.exact)}, ${esc(nmAlt)} → ${say(rAlt.exact)}.` : `No hedge selected yet: choose a hedge type on the left to see how much protection costs.`;
-  const cell = (v) => `<td class="${cls(v)}"><b>${fmt(v, 0)}m</b> <span style="color:#5f6670">(${Math.abs(100 * v / M.surplus0) < 0.5 ? "0" : fmt(100 * v / M.surplus0, 0)}%)</span></td>`;
-  $("story1").innerHTML = `<b>In plain words: change in the insurer's surplus (CHF m, % of the 1,000m cushion)</b>
-    <div class="tw"><table style="margin-top:6px"><thead><tr><th></th><th>Move</th><th>Duration-only says</th><th>Our tool, no hedge</th><th>Our tool, with your hedge</th></tr></thead><tbody>
+  const cell = (v) => `<td class="${cls(v)}"><b>${chf(v)}</b> (${pct(v)})</td>`;
+  $("story1").innerHTML = `${warn ? `<div class="msgs">${warn}</div>` : ""}<h2 style="margin:0 0 4px">${s.name}: what happens to the insurer's surplus</h2>
+    <div>Change in the surplus in CHF, and in % of today's surplus of ${chf(M.surplus0, false)}.</div>
+    <div class="tw"><table style="margin-top:8px"><thead><tr><th></th><th style="text-align:left">Move</th><th>Duration-only says</th><th>Our tool, no hedge</th><th>Our tool, with your hedge (${hedgeOn ? E.HEDGES[inp.hedge].label.split(":")[0] + " at " + ratioTxt : "none"})</th></tr></thead><tbody>
     <tr><td>The move you protect against</td><td style="text-align:left">${esc(nmMain)}</td>${cell(uMain.durationOnly)}${cell(uMain.exact)}${hedgeOn ? cell(rMain.exact) : "<td>no hedge chosen</td>"}</tr>
     <tr><td>If rates go the other way</td><td style="text-align:left">${esc(nmAlt)}</td>${cell(uAlt.durationOnly)}${cell(uAlt.exact)}${hedgeOn ? cell(rAlt.exact) : "<td>no hedge chosen</td>"}</tr>
-    </tbody></table></div>${hint}`;
-  $("story2").innerHTML = `<b>The decision.</b> Protection is not free: what the hedge saves in the move you protect against, it gives up if rates go the other way. Move the hedge ratio slider to find the balance that fits your view on rates.${hint}`;
+    </tbody></table></div>`;
+  $("story2").innerHTML = `<b>The decision.</b> Protection is not free: what the hedge saves in the move you protect against, it gives up if rates go the other way. The chart below shows every hedge ratio from 0% to 200%; to try another one, click "Edit ${s.name}" at the top.`;
 
   // ---- tab 1 ----
   $("tiles1").innerHTML = `
-    <div class="tile"><div class="k">Surplus today (bonds − promises) <span class="tag hyp">Hyp.</span></div><div class="v">${fmtU(M.surplus0, 0)}</div><div class="s">CHF m · bonds ${fmtU(E.sum(inp.A), 0)} − promises ${fmtU(E.sum(inp.L), 0)}</div></div>
-    <div class="tile hl"><div class="k">${esc(nmMain)}: exact change ${hedgeOn ? "(hedged)" : ""} ${tagOf(inp.main)}</div><div class="v">${fmt(rMain.exact)}</div><div class="s">CHF m (${fmt(100 * rMain.exact / M.surplus0)}% of surplus) · duration-only says ${fmt(rMain.durationOnly)}</div></div>
-    <div class="tile hl"><div class="k">${esc(nmAlt)}: exact change ${hedgeOn ? "(hedged)" : ""} ${tagOf(inp.alt)}</div><div class="v">${fmt(rAlt.exact)}</div><div class="s">CHF m (${fmt(100 * rAlt.exact / M.surplus0)}% of surplus) · duration-only says ${fmt(rAlt.durationOnly)}</div></div>
-    <div class="tile"><div class="k">Monthly risk, 1 sd ${hedgeOn ? "(hedged)" : ""} <span class="tag calc">Calc.</span></div><div class="v">${fmtU(H.risk)}</div><div class="s">CHF m · duration-only view: ${fmtU(M.riskDur(H.g))} · window ${esc(inp.window.label)}</div></div>`;
+    <div class="tile"><div class="k">Surplus today <span class="tag hyp">hypothetical</span></div><div class="v">${chf(M.surplus0, false)}</div><div class="s">Bonds ${chf(E.sum(inp.A), false)} minus promises ${chf(E.sum(inp.L), false)}.</div></div>
+    <div class="tile hl"><div class="k">If rates move like "${esc(nmMain)}" ${tagOf(inp.main)}</div><div class="v">${chf(rMain.exact)}</div><div class="s">${pct(rMain.exact)} of the surplus, ${hedgeOn ? "with your hedge" : "no hedge"}. Duration-only would say ${chf(rMain.durationOnly)}.</div></div>
+    <div class="tile hl"><div class="k">If rates move like "${esc(nmAlt)}" ${tagOf(inp.alt)}</div><div class="v">${chf(rAlt.exact)}</div><div class="s">${pct(rAlt.exact)} of the surplus, ${hedgeOn ? "with your hedge" : "no hedge"}. Duration-only would say ${chf(rAlt.durationOnly)}.</div></div>
+    <div class="tile"><div class="k">Monthly risk ${hedgeOn ? "with your hedge" : ""} <span class="tag calc">calculated</span></div><div class="v">${chf(H.risk, false)}</div><div class="s">In a typical month the surplus moves up or down by about this much (1 standard deviation). Duration-only view: ${chf(M.riskDur(H.g), false)}.</div></div>`;
 
   legend("legCurve", [["Today (30 Nov 2026)", COLORS.ink, 1], [nmMain, COLORS.s1, 1], [nmAlt, COLORS.s2, 1]]);
   lineChart("chCurve", { x: E.T, xLabels: E.MAT_LABEL.map((m, i) => ([0, 1, 4, 9, 10, 11].includes(i) ? m : "")), xTitle: "Maturity (years)", yLabel: "Spot rate (%)",
     series: [{ name: "Today", color: COLORS.ink, values: D.y0.map((v) => v * 100) },
       { name: nmMain, color: COLORS.s1, values: rMain.ynew.map((v) => v * 100) },
       { name: nmAlt, color: COLORS.s2, values: rAlt.ynew.map((v) => v * 100) }] });
-
   legend("legWays", [["Duration-only", COLORS.s4], ["First-order (gradient)", COLORS.s1], ["Exact repricing", COLORS.s2]]);
-  barChart("chWays", { groups: [nmMain, nmAlt], yLabel: "Change in surplus (CHF m)",
+  barChart("chWays", { groups: [nmMain, nmAlt], yLabel: "Change in surplus (CHF million)",
     series: [{ name: "Duration-only", color: COLORS.s4, values: [rMain.durationOnly, rAlt.durationOnly], label: 1 },
       { name: "First-order", color: COLORS.s1, values: [rMain.firstOrder, rAlt.firstOrder], label: 1 },
       { name: "Exact", color: COLORS.s2, values: [rMain.exact, rAlt.exact], label: 1, outline: 1 }] });
-
   legend("legParts", [["Level", COLORS.s1], ["Slope", COLORS.s2], ["Curvature", COLORS.s3], ["Rest (9 movements)", COLORS.s4]]);
   const pk = ["level", "slope", "curvature", "rest"];
-  barChart("chParts", { groups: [`${nmMain}\ntotal ${fmt(rMain.firstOrder)}`, `${nmAlt}\ntotal ${fmt(rAlt.firstOrder)}`], yLabel: "CHF m (first-order)",
+  barChart("chParts", { groups: [`${nmMain}\ntotal ${chf(rMain.firstOrder)}`, `${nmAlt}\ntotal ${chf(rAlt.firstOrder)}`], yLabel: "CHF million (first-order)",
     series: pk.map((k, i) => ({ name: k[0].toUpperCase() + k.slice(1), color: [COLORS.s1, COLORS.s2, COLORS.s3, COLORS.s4][i], values: [rMain.parts[k], rAlt.parts[k]], label: 1 })) });
-
-  const allKeys = ["2019", "2015", "2008", "2022", "A", "B"];
-  table("tblAll", ["Scenario", "Type", "No hedge", hedgeOn ? `With hedge (${$("ratio").value}%)` : "With hedge", "Bonds alone"],
+  const allKeys = ["A", "2008", "2015", "2022", "B"];
+  table("tblAll", ["Move", "Type", "No hedge", hedgeOn ? `With your hedge (${ratioTxt})` : "With your hedge", "Bonds alone"],
     allKeys.map((k) => {
       const u = U.impact(SC[k].dy).exact, h = H.impact(SC[k].dy).exact, b = U.impact(SC[k].dy).bondsAloneExact;
-      return [k === "A" ? "A · safe-haven" : k === "B" ? "B · tightening" : k, SC[k].kind, { v: fmt(u), c: cls(u) }, { v: hedgeOn ? fmt(h) : "–", c: hedgeOn ? cls(h) : "" }, { v: fmt(b), c: cls(b) }];
+      return [NAME[k], SC[k].kind, { v: chf(u), c: cls(u) }, { v: hedgeOn ? chf(h) : "–", c: hedgeOn ? cls(h) : "" }, { v: chf(b), c: cls(b) }];
     }));
 
   // ---- tab 2 ----
   const traded = E.sum(Object.values(M.applied).map((x) => Math.abs(x)));
   $("tiles2").innerHTML = `
-    <div class="tile"><div class="k">Hedge chosen</div><div class="v" style="font-size:17px">${esc(E.HEDGES[inp.hedge].label)}</div><div class="s">at ${$("ratio").value}% · CHF ${fmtU(traded, 0)}m traded</div></div>
-    <div class="tile hl"><div class="k">${esc(nmMain)}: exact change</div><div class="v">${fmt(uMain.exact)} → ${fmt(rMain.exact)}</div><div class="s">CHF m, no hedge → with hedge</div></div>
-    <div class="tile hl"><div class="k">${esc(nmAlt)}: exact change</div><div class="v">${fmt(uAlt.exact)} → ${fmt(rAlt.exact)}</div><div class="s">CHF m, no hedge → with hedge${sameDir ? "" : " (the price of protection)"}</div></div>
-    <div class="tile"><div class="k">Monthly risk, 1 sd</div><div class="v">${fmtU(U.risk)} → ${fmtU(H.risk)}</div><div class="s">CHF m · ${fmt(100 * (H.risk / U.risk - 1), 0)}%</div></div>`;
-
+    <div class="tile"><div class="k">Your hedge</div><div class="v" style="font-size:18px">${esc(E.HEDGES[inp.hedge].label)}</div><div class="s">At ${ratioTxt} of the full hedge. Bonds traded: ${chf(traded, false)}.</div></div>
+    <div class="tile hl"><div class="k">"${esc(nmMain)}": no hedge → with hedge</div><div class="v" style="font-size:19px">${chf(uMain.exact)} → ${chf(rMain.exact)}</div><div class="s">What the hedge protects.</div></div>
+    <div class="tile hl"><div class="k">"${esc(nmAlt)}": no hedge → with hedge</div><div class="v" style="font-size:19px">${chf(uAlt.exact)} → ${chf(rAlt.exact)}</div><div class="s">What the protection costs you if rates go the other way.</div></div>
+    <div class="tile"><div class="k">Monthly risk: no hedge → with hedge</div><div class="v" style="font-size:19px">${chf(U.risk, false)} → ${chf(H.risk, false)}</div><div class="s">A change of ${fmt(100 * (H.risk / U.risk - 1), 0)}%.</div></div>`;
   const MT = inp.hedge === "none" ? E.buildModel(D, { ...inp, hedge: "H1" }) : M;
   const to = MT.tradeoff(inp.main.dy, inp.alt.dy);
   legend("legTrade", [[`${nmMain} (exact)`, COLORS.s1, 1], [`${nmAlt} (exact)`, COLORS.s2, 1]]);
   lineChart("chTrade", { x: to.map((p) => p.ratio * 100), xLabels: to.map((p) => (Math.round(p.ratio * 100) % 25 === 0 ? Math.round(p.ratio * 100) + "%" : "")),
-    xTitle: `Hedge ratio (% of ${inp.hedge === "none" ? "H1" : inp.hedge})`, yLabel: "Change in surplus (CHF m)", vline: inp.ratio * 100,
-    series: [{ name: nmMain, color: COLORS.s1, values: to.map((p) => p.main), markers: false, dec: 1 }, { name: nmAlt, color: COLORS.s2, values: to.map((p) => p.alt), markers: false, dec: 1 }] });
-  $("tradeNote").textContent = (inp.hedge === "none" ? "No hedge selected: the line shows H1 for reference. " : "") +
-    "Dashed line = the ratio chosen on the left. More hedging cuts the loss in one scenario and gives up gain in the other: the insurer picks the ratio that matches its view on rates.";
-
+    xTitle: `Hedge ratio (% of ${inp.hedge === "none" ? "H1" : inp.hedge})`, yLabel: "Change in surplus (CHF million)", vline: inp.ratio * 100,
+    series: [{ name: nmMain, color: COLORS.s1, values: to.map((p) => p.main), markers: false, money: 1 }, { name: nmAlt, color: COLORS.s2, values: to.map((p) => p.alt), markers: false, money: 1 }] });
+  $("tradeNote").textContent = (inp.hedge === "none" ? "No hedge chosen: the lines show H1 for reference. " : "") +
+    "Dashed line = your hedge ratio. More hedging cuts the loss in one move and gives up gain in the other: the insurer picks the ratio that matches its view on rates. Hover the chart for exact amounts.";
   const tr = Object.entries(M.applied);
-  table("tblTrades", ["Trade", "CHF m (present value)", "Meaning"], tr.length ? tr.map(([k, x]) => [k, { v: fmt(x, 0), c: cls(x) },
-    k.startsWith("switch") ? `sell ${fmtU(Math.abs(x) / 5, 0)} of each 1-5y bond, buy ${fmtU(Math.abs(x), 0)} at ${k.slice(7)}` : k === "short 1-5y" ? `sell ${fmtU(Math.abs(x) / 5, 0)} of each 1-5y bond` : `buy ${fmtU(x, 0)} at ${k}`])
-    .concat([["Net cash released", { v: fmt(H.cash, 0) }, "positive = cash freed by the trades"], ["Smallest holding after", { v: fmtU(H.minHolding, 0), c: H.minHolding < 0 ? "neg" : "" }, H.minHolding < 0 ? "negative: sells more than the insurer owns" : "all holdings stay ≥ 0"]])
+  table("tblTrades", ["Trade", "Amount (present value)", "What it means"], tr.length ? tr.map(([k, x]) => [k, { v: chf(x), c: cls(x) },
+    k.startsWith("switch") ? `sell ${chf(Math.abs(x) / 5, false)} of each 1-5y bond, buy ${chf(Math.abs(x), false)} at ${k.slice(7)}` : k === "short 1-5y" ? `sell ${chf(Math.abs(x) / 5, false)} of each 1-5y bond` : `buy ${chf(x, false)} at ${k}`])
+    .concat([["Net cash released", { v: chf(H.cash) }, "positive = cash freed by the trades"], ["Smallest holding after", { v: chf(H.minHolding, false), c: H.minHolding < 0 ? "neg" : "" }, H.minHolding < 0 ? "negative: sells more than the insurer owns" : "all holdings stay at zero or above"]])
     : [["none", "–", "no trades"]]);
-  table("tblExpo", ["", "Level", "Slope", "Curvature", "Total DV01 gap"],
-    [["No hedge", ...U.e.slice(0, 3).map((v) => fmtU(v, 3)), fmtU(E.sum(U.g), 3)], ["With hedge", ...H.e.slice(0, 3).map((v) => fmtU(v, 3)), fmtU(E.sum(H.g), 3)]]);
+  table("tblExpo", ["", "Level", "Slope", "Curvature", "Total gap per 1 bp"],
+    [["No hedge", ...U.e.slice(0, 3).map((v) => chf(v, true, 0.001)), chf(E.sum(U.g), true, 0.001)], ["With hedge", ...H.e.slice(0, 3).map((v) => chf(v, true, 0.001)), chf(E.sum(H.g), true, 0.001)]]);
 
   // ---- tab 3 ----
-  $("tiles3").innerHTML = [0, 1, 2].map((k) => `<div class="tile"><div class="k">${["Level", "Slope", "Curvature"][k]}: share of curve variance</div><div class="v">${fmtU(100 * M.shares[k])}%</div><div class="s">typical monthly size ${fmtU(Math.sqrt(M.lam[k]))} bp (√λ) · ${M.nMonths} monthly changes</div></div>`).join("") +
-    `<div class="tile"><div class="k">First 3 movements together</div><div class="v">${fmtU(100 * (M.shares[0] + M.shares[1] + M.shares[2]))}%</div><div class="s">window ${esc(inp.window.label)}</div></div>`;
+  $("tiles3").innerHTML = [0, 1, 2].map((k) => `<div class="tile"><div class="k">${["Level", "Slope", "Curvature"][k]}: share of curve moves</div><div class="v">${fmtU(100 * M.shares[k])}%</div><div class="s">Typical monthly size ${fmtU(Math.sqrt(M.lam[k]))} bp (√λ), from ${M.nMonths} monthly changes.</div></div>`).join("") +
+    `<div class="tile"><div class="k">First 3 movements together</div><div class="v">${fmtU(100 * (M.shares[0] + M.shares[1] + M.shares[2]))}%</div><div class="s">History window: ${esc(inp.window.label)}.</div></div>`;
   legend("legLoad", [["Level", COLORS.s1, 1], ["Slope", COLORS.s2, 1], ["Curvature", COLORS.s3, 1]]);
   lineChart("chLoad", { x: E.T, xLabels: E.MAT_LABEL.map((m, i) => ([0, 1, 4, 9, 10, 11].includes(i) ? m : "")), xTitle: "Maturity (years)", yLabel: "Loading",
     series: [0, 1, 2].map((k) => ({ name: ["Level", "Slope", "Curvature"][k], color: [COLORS.s1, COLORS.s2, COLORS.s3][k], values: M.V.map((r) => r[k]), dec: 3 })) });
   legend("legGrad", [["Bonds gain (incl. hedge trades)", COLORS.s1], ["Promises extra cost", COLORS.s2], ["Surplus", COLORS.s5]]);
-  barChart("chGrad", { groups: E.MAT_LABEL, yLabel: "CHF m per −1 bp",
+  barChart("chGrad", { groups: E.MAT_LABEL, yLabel: "CHF million per −1 bp",
     series: [{ name: "Bonds gain", color: COLORS.s1, values: H.g.map((_, i) => M.dA[i] + (H.pos[i] * E.T[i] / (1 + D.y0[i]) * 1e-4)) },
       { name: "Promises extra cost", color: COLORS.s2, values: M.dL.map((v) => -v) },
-      { name: "Surplus", color: COLORS.s5, values: H.g.map((v) => -v) }] });
+      { name: "Surplus", color: COLORS.s5, values: H.g.map((v) => -v) }], unit: "CHF m per bp" });
   const tot = H.variance;
-  table("tblRisk", ["Movement", "λ (bp²/month)", "Share of curve variance", "Exposure e (no hedge)", "Share of surplus risk (no hedge)", "Exposure e (hedged)", "Share of surplus risk (hedged)"],
-    [0, 1, 2].map((k) => [["Level", "Slope", "Curvature"][k], fmtU(M.lam[k], 2), fmtU(100 * M.shares[k]) + "%", fmtU(U.e[k], 3), fmtU(100 * U.contrib[k] / U.variance) + "%", fmtU(H.e[k], 3), fmtU(100 * H.contrib[k] / tot) + "%"])
+  table("tblRisk", ["Movement", "λ (bp² per month)", "Share of curve moves", "Exposure e, no hedge (per bp)", "Share of surplus risk, no hedge", "Exposure e, hedged (per bp)", "Share of surplus risk, hedged"],
+    [0, 1, 2].map((k) => [["Level", "Slope", "Curvature"][k], fmtU(M.lam[k], 2), fmtU(100 * M.shares[k]) + "%", chf(U.e[k], true, 0.001), fmtU(100 * U.contrib[k] / U.variance) + "%", chf(H.e[k], true, 0.001), fmtU(100 * H.contrib[k] / tot) + "%"])
       .concat([["Rest (9)", fmtU(E.sum(M.lam.slice(3)), 2), fmtU(100 * E.sum(M.shares.slice(3))) + "%", "–", fmtU(100 * E.sum(U.contrib.slice(3)) / U.variance) + "%", "–", fmtU(100 * E.sum(H.contrib.slice(3)) / tot) + "%"],
-        ["Total risk √(gᵀΣg)", "", "", "", `${fmtU(U.risk, 2)} CHF m`, "", `${fmtU(H.risk, 2)} CHF m`]]));
+        ["Total monthly risk √(gᵀΣg)", "", "", "", chf(U.risk, false, 0.01), "", chf(H.risk, false, 0.01)]]));
+  renderValidation();
 }
 
 // ---------- validation tab (always on default inputs) ----------
@@ -1246,7 +1459,11 @@ function renderValidation() {
   }));
 }
 
-update();
+
+
+renderBar();
+renderWizard();
+
 </script>
 </body>
 </html>
