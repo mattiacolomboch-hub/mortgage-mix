@@ -998,7 +998,8 @@ function render(inp, s) {
     "Dashed line = your hedge ratio. More hedging cuts the loss in one move and gives up gain in the other: the insurer picks the ratio that matches its view on rates. Hover the chart for exact amounts.";
   const tr = Object.entries(M.applied);
   table("tblTrades", ["Trade", "Amount (present value)", "What it means"], tr.length ? tr.map(([k, x]) => [k, { v: chf(x), c: cls(x) },
-    k.startsWith("switch") ? `sell ${chf(Math.abs(x) / 5, false)} of each 1-5y bond, buy ${chf(Math.abs(x), false)} at ${k.slice(7)}` : k === "short 1-5y" ? `sell ${chf(Math.abs(x) / 5, false)} of each 1-5y bond` : `buy ${chf(x, false)} at ${k}`])
+    k.startsWith("switch") ? (x >= 0 ? `sell ${chf(x / 5, false)} of each 1-5y bond, buy ${chf(x, false)} at ${k.slice(7)}` : `sell ${chf(-x, false)} at ${k.slice(7)}, buy ${chf(-x / 5, false)} of each 1-5y bond`)
+      : k === "short 1-5y" ? (x <= 0 ? `sell ${chf(-x / 5, false)} of each 1-5y bond` : `buy ${chf(x / 5, false)} of each 1-5y bond`) : (x >= 0 ? `buy ${chf(x, false)} at ${k}` : `sell ${chf(-x, false)} at ${k}`)])
     .concat([["Net cash released", { v: chf(H.cash) }, "positive = cash freed by the trades"], ["Smallest holding after", { v: chf(H.minHolding, false), c: H.minHolding < 0 ? "neg" : "" }, H.minHolding < 0 ? "negative: sells more than the insurer owns" : "all holdings stay at zero or above"]])
     : [["none", "–", "no trades"]]);
   table("tblExpo", ["", "Level", "Slope", "Curvature", "Total gap per 1 bp"],
