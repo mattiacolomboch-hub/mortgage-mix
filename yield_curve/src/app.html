@@ -569,8 +569,8 @@ function renderBS() {
   $("bsTotIn").style.display = pct ? "" : "none";
   $("totA").value = gv(st.totA * 1e6); $("totL").value = gv(st.totL * 1e6);
   $("exNote").innerHTML = st.src === "ex" ? (st.example ? '<span class="tag hyp">Hypothetical</span> The example from our presentation: CHF 10 billion of bonds, CHF 9 billion of promises. You can still change any box.' : '<span class="tag hyp">Hypothetical</span> Example insurer, with your changes.') : "Empty table: type your own numbers.";
-  $("bsHead").innerHTML = pct ? "<tr><th>Maturity</th><th>Bonds (%)</th><th>Bonds (CHF)</th><th>Promises (%)</th><th>Promises (CHF)</th></tr>"
-    : "<tr><th>Maturity</th><th>Bonds (CHF)</th><th>Promises (CHF)</th></tr>";
+  $("bsHead").innerHTML = pct ? `<tr><th><label class="switch" title="Select or deselect all maturities"><input type="checkbox" id="allOn" ${st.on.every(Boolean) ? "checked" : ""}> Maturity (all)</label></th><th>Bonds (%)</th><th>Bonds (CHF)</th><th>Promises (%)</th><th>Promises (CHF)</th></tr>`
+    : `<tr><th><label class="switch" title="Select or deselect all maturities"><input type="checkbox" id="allOn" ${st.on.every(Boolean) ? "checked" : ""}> Maturity (all)</label></th><th>Bonds (CHF)</th><th>Promises (CHF)</th></tr>`;
   const dis = (i) => (st.on[i] ? "" : "disabled");
   $("bsBody").innerHTML = E.MAT_LABEL.map((m, i) => `<tr class="${st.on[i] ? "" : "off"}">
     <td><label class="switch"><input type="checkbox" data-on="${i}" ${st.on[i] ? "checked" : ""}> ${m}</label></td>` + (pct
@@ -630,6 +630,10 @@ $("bsBody").addEventListener("input", (ev) => {
   if (t.type === "text" && st.example) { st.example = false; $("exNote").innerHTML = '<span class="tag hyp">Hypothetical</span> Example insurer, with your changes.'; }
   if (t.dataset.on !== undefined) { st.on[+t.dataset.on] = t.checked; renderBS(); return; }
   bsTotals();
+});
+$("bsHead").addEventListener("change", (ev) => {
+  if (ev.target.id !== "allOn") return;
+  st.on = new Array(12).fill(ev.target.checked); $("bsMsgs").innerHTML = ""; renderBS();
 });
 $("bsTotIn").addEventListener("input", (ev) => {
   if (st.example) { st.example = false; $("exNote").innerHTML = '<span class="tag hyp">Hypothetical</span> Example insurer, with your changes.'; }
