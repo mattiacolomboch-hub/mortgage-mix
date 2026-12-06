@@ -47,6 +47,9 @@ table.bs input { width: 78px; padding: 3px 5px; text-align: right; }
 .tile .v { font-size: 26px; font-weight: 700; margin: 2px 0; }
 .tile .s { font-size: 12px; color: var(--text-secondary); }
 .tile.hl { border: 2px solid var(--s2); }
+.story { background: #fffdf6; border: 1px solid #f1e2b8; border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; font-size: 14.5px; }
+.story b { font-weight: 700; }
+.story .hint { margin-top: 6px; color: #7a4f00; font-size: 13px; }
 .tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 10px; font-weight: 600; vertical-align: middle; }
 .tag.obs { background: var(--obs); color: #1a4f8f; } .tag.calc { background: var(--calc); color: #1d6b28; } .tag.hyp { background: var(--hyp); color: #8a4b00; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -79,9 +82,9 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
 <aside>
   <div class="panel">
     <h2>Decision inputs</h2>
-    <label>Main scenario <small>(baseline)</small></label>
+    <label>Scenario 1: the danger <small>(what you want protection against)</small></label>
     <select id="scMain"></select>
-    <label>Alternative scenario <small>(compare with)</small></label>
+    <label>Scenario 2: the opposite case <small>(where protection costs you)</small></label>
     <select id="scAlt"></select>
     <div id="customBox" style="display:none">
       <label>Custom parallel move <small>(bp, all maturities, applies to "Custom")</small></label>
@@ -119,6 +122,7 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
   </div>
 
   <section class="tab on" id="t1">
+    <div class="story" id="story1"></div>
     <div class="tiles" id="tiles1"></div>
     <div class="grid2" style="margin-top:16px">
       <div class="panel"><h2>The curve before and after <span class="tag obs">Observed</span> today + <span class="tag hyp">scenario</span></h2><div id="legCurve" class="legend"></div><div class="chart" id="chCurve"></div>
@@ -135,6 +139,7 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
   </section>
 
   <section class="tab" id="t2">
+    <div class="story" id="story2"></div>
     <div class="tiles" id="tiles2"></div>
     <div class="grid2" style="margin-top:16px">
       <div class="panel"><h2>The decision: protection in one scenario vs gain given up in the other</h2><div id="legTrade" class="legend"></div><div class="chart" id="chTrade"></div>
@@ -218,9 +223,9 @@ const fmtU = (v, d = 1) => v.toLocaleString("en-US", { minimumFractionDigits: d,
 const cls = (v) => (v < -0.05 ? "neg" : v > 0.05 ? "pos" : "");
 
 // ---------- controls ----------
-const SC_OPTS = [["A", "A · safe-haven, SNB at 0% (2019 shape) [hypothetical]"], ["B", "B · tightening, ~3 SNB hikes [hypothetical]"],
-  ["2019", "2019 race to record lows [observed]"], ["2015", "2015 negative rates, end of EUR floor [observed]"],
-  ["2008", "2008 financial crisis [observed]"], ["2022", "2022 inflation shock [observed]"], ["custom", "Custom parallel move [hypothetical]"]];
+const SC_OPTS = [["A", "A · rates FALL, SNB stays at 0% (2019 shape) [hypothetical]"], ["B", "B · rates RISE, ~3 SNB hikes [hypothetical]"],
+  ["2019", "2019 · rates FALL to record lows [observed]"], ["2015", "2015 · rates FALL, negative rates [observed]"],
+  ["2008", "2008 · rates FALL, financial crisis [observed]"], ["2022", "2022 · rates RISE, inflation shock [observed]"], ["custom", "Custom parallel move [hypothetical]"]];
 for (const id of ["scMain", "scAlt"]) $(id).innerHTML = SC_OPTS.map(([k, l]) => `<option value="${k}">${l}</option>`).join("");
 $("scMain").value = "A"; $("scAlt").value = "B";
 $("hedge").innerHTML = Object.entries(E.HEDGES).map(([k, h]) => `<option value="${k}">${h.label}</option>`).join("");
@@ -350,8 +355,8 @@ function update() {
 
   const msgs = [
     ...E.validate(D, { assets: inp.A, liabs: inp.L, window: inp.window, ratio: inp.ratio }),
-    ...E.validate(D, { shock: inp.main.dy }).map((m) => m.replace("shock", "main scenario")),
-    ...E.validate(D, { shock: inp.alt.dy }).map((m) => m.replace("shock", "alternative scenario")),
+    ...E.validate(D, { shock: inp.main.dy }).map((m) => m.replace("shock", "scenario 1")),
+    ...E.validate(D, { shock: inp.alt.dy }).map((m) => m.replace("shock", "scenario 2")),
   ].filter((m) => m !== "OK");
   if (inp.window.a > inp.window.b) msgs.unshift("ERROR window: start month is after end month");
   $("msgs").innerHTML = msgs.map((m) => `<div class="msg-${m.split(" ")[0]}">${esc(m)}</div>`).join("");
@@ -369,6 +374,17 @@ function update() {
   const hedgeOn = inp.hedge !== "none" && inp.ratio > 0;
   const nmMain = short(inp.main, inp.mainKey), nmAlt = short(inp.alt, inp.altKey);
   const tagOf = (sc) => `<span class="tag ${sc.kind === "observed" ? "obs" : "hyp"}">${sc.kind === "observed" ? "Observed move" : "Hypothetical"}</span>`;
+
+  // ---- plain-language story ----
+  const dir = (sc) => { const m = E.sum(sc.dy) / 12; return m < 0 ? "fall" : m > 0 ? "rise" : "stay"; };
+  const pct = (v) => fmt(100 * v / M.surplus0, 0) + "%";
+  const say = (v) => (v < 0 ? `<b>loses ${fmtU(-v, 0)}m</b>` : `<b>gains ${fmtU(v, 0)}m</b>`) + ` (${pct(v)} of the surplus)`;
+  const sameDir = dir(inp.main) === dir(inp.alt);
+  const hint = sameDir ? `<div class="hint">⚠ Both scenarios make rates ${dir(inp.main)}, so they show the same side of the story. To see what protection costs, pick one scenario where rates fall and one where they rise (default: A and B).</div>` : "";
+  const hedgeTxt = hedgeOn ? `With ${esc(E.HEDGES[inp.hedge].label)} at ${$("ratio").value}%: scenario 1 → ${say(rMain.exact)}, scenario 2 → ${say(rAlt.exact)}.` : `No hedge selected yet: choose a hedge type on the left to see how much protection costs.`;
+  $("story1").innerHTML = `<b>In plain words.</b> If rates ${dir(inp.main)} like in <b>${esc(nmMain)}</b>, the insurer's surplus ${say(uMain.exact)}. A duration-only calculator would say ${fmt(uMain.durationOnly, 0)}m. If instead rates ${dir(inp.alt)} like in <b>${esc(nmAlt)}</b>, the surplus ${say(uAlt.exact)} (no hedge in both cases). ${hedgeOn ? hedgeTxt : ""}${hint}`;
+  $("story2").innerHTML = `<b>The decision.</b> Protection against scenario 1 (${esc(nmMain)}) is not free: whatever it saves there, it gives up in scenario 2 (${esc(nmAlt)}). ` +
+    (hedgeOn ? `Here: in scenario 1 the result goes from ${fmt(uMain.exact, 0)}m to <b>${fmt(rMain.exact, 0)}m</b> (hedge effect ${fmt(rMain.exact - uMain.exact, 0)}m), in scenario 2 from ${fmt(uAlt.exact, 0)}m to <b>${fmt(rAlt.exact, 0)}m</b> (hedge effect ${fmt(rAlt.exact - uAlt.exact, 0)}m). Move the hedge ratio slider to find the balance that fits your view on rates.` : hedgeTxt) + hint;
 
   // ---- tab 1 ----
   $("tiles1").innerHTML = `
@@ -406,7 +422,7 @@ function update() {
   $("tiles2").innerHTML = `
     <div class="tile"><div class="k">Hedge chosen</div><div class="v" style="font-size:17px">${esc(E.HEDGES[inp.hedge].label)}</div><div class="s">at ${$("ratio").value}% · CHF ${fmtU(traded, 0)}m traded</div></div>
     <div class="tile hl"><div class="k">${esc(nmMain)}: exact change</div><div class="v">${fmt(uMain.exact)} → ${fmt(rMain.exact)}</div><div class="s">CHF m, no hedge → with hedge</div></div>
-    <div class="tile hl"><div class="k">${esc(nmAlt)}: exact change</div><div class="v">${fmt(uAlt.exact)} → ${fmt(rAlt.exact)}</div><div class="s">CHF m, no hedge → with hedge (the price of protection)</div></div>
+    <div class="tile hl"><div class="k">${esc(nmAlt)}: exact change</div><div class="v">${fmt(uAlt.exact)} → ${fmt(rAlt.exact)}</div><div class="s">CHF m, no hedge → with hedge${sameDir ? "" : " (the price of protection)"}</div></div>
     <div class="tile"><div class="k">Monthly risk, 1 sd</div><div class="v">${fmtU(U.risk)} → ${fmtU(H.risk)}</div><div class="s">CHF m · ${fmt(100 * (H.risk / U.risk - 1), 0)}%</div></div>`;
 
   const MT = inp.hedge === "none" ? E.buildModel(D, { ...inp, hedge: "H1" }) : M;
