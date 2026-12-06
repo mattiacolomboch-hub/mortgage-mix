@@ -104,6 +104,7 @@ details.gk { background: #fff; border: 1px solid var(--border); border-radius: 1
 details.gk > summary { cursor: pointer; padding: 14px 0; font-weight: 700; font-size: 16px; }
 details.gk[open] { padding-bottom: 14px; } details.gk .sub { font-weight: 400; color: var(--text-secondary); font-size: 14px; }
 #progress .later { opacity: .45; }
+.warnbox { background: #fff4e5; border-left: 4px solid #d68a00; padding: 10px 12px; border-radius: 6px; margin-bottom: 10px; }
 .exnote:empty { display: none; } .exnote { margin: 10px 0 0; font-size: 14px; color: var(--text-secondary); }
 p.intro { margin: 0 0 6px; } ul.intro { margin: 0 0 8px; padding-left: 22px; } ul.intro li { margin: 2px 0; }
 .setup { background: #f1f3f6; border-radius: 10px; padding: 14px 16px; margin: 12px 0 14px; border-bottom: 2px dashed #b9c0ca; }
@@ -587,7 +588,8 @@ function renderWizard() {
   };
   if (st.dir && stepOpen === 2) {
     const keys = DIRS[st.dir];
-    $("scList").innerHTML = keys.map((k) => card("sc", k, st.main, sevOf(keys))).join("") +
+    const allGain = ex && keys.every((k) => ex[k] >= 0);
+    $("scList").innerHTML = (allGain ? `<div class="warnbox" style="grid-column:1/-1"><b>Note:</b> for this portfolio, every move in this direction is a <b>gain</b>. The danger is the other direction: go back to step 2 and choose "${st.dir === "rise" ? "Rates fall" : "Rates rise"}" if you want to protect the surplus.</div>` : "") + keys.map((k) => card("sc", k, st.main, sevOf(keys))).join("") +
       `<label class="card custom ${st.main === "custom" ? "on" : ""}"><input type="radio" name="sc" value="custom" ${st.main === "custom" ? "checked" : ""}><div style="flex:1">
         <div class="top"><span class="ttl">Custom move</span><span class="res" id="customRes">${ex ? chf(ex.custom) : ""}</span></div>
         <div class="d">The same move at every maturity. Type its size in basis points (100 bp = 1 percentage point; negative = rates fall).</div>
@@ -910,16 +912,21 @@ function render(inp, s) {
   barChart("chHedges", { groups: HC.map((r) => ({ none: "No hedge", dur10: "Duration\n→ 10y", dur30: "Duration\n→ 30y", H1: "H1\nlevel", H2: "H2\nlevel + slope", H3: "H3\nall 3" })[r.k] || r.nm), yLabel: "Change in surplus (CHF million)",
     series: [{ name: `If "${nmMain}"`, color: COLORS.s1, values: HC.map((r) => r.a), label: 1 }, { name: `If "${nmAlt}"`, color: COLORS.s2, values: HC.map((r) => r.b), label: 1 }] });
   // suggestion: fixed rule, shown with its reason
-  const loss0 = HC[0].a;
-  let sug, why;
-  if (loss0 >= 0) { sug = null; why = `The move you protect against ("${esc(nmMain)}") does not cause a loss for this portfolio, so no hedge is needed against it.`; }
+  // the danger is the move that causes a loss; normally the one you protect against
+  const swap = HC[0].a >= 0 && HC[0].b < 0;
+  const L = (r) => (swap ? r.b : r.a), O = (r) => (swap ? r.a : r.b);
+  const nmL = swap ? nmAlt : nmMain;
+  const loss0 = L(HC[0]);
+  let sug, why, pre = "";
+  if (swap) pre = `<div class="warnbox"><b>Careful:</b> for this portfolio, "${esc(nmMain)}" is a <b>gain</b> (${chf(HC[0].a)}), so there is nothing to protect there. The real danger is the other direction, "${esc(nmAlt)}" (${chf(HC[0].b)}). The suggestion below protects against that one. Tip: build the scenario with the other direction in step 2.</div>`;
+  if (loss0 >= 0) { sug = null; why = `Neither move causes a loss for this portfolio, so no hedge is needed.`; }
   else {
-    const ok = HC.slice(1).filter((r) => r.a >= 0.2 * loss0);
-    sug = ok.length ? ok.sort((x, y) => x.trd - y.trd)[0] : HC.slice(1).sort((x, y) => Math.abs(x.a) - Math.abs(y.a))[0];
-    why = ok.length ? `It removes ${fmtU(100 * (1 - sug.a / loss0), 0)}% of the loss in "${esc(nmMain)}" (${chf(loss0)} → ${chf(sug.a)}) with the least trading (${chf(sug.trd, false)}). If rates go the other way, your result becomes ${chf(sug.b)} instead of ${chf(HC[0].b)}.`
-      : `No hedge removes 80% of the loss; this one protects best: ${chf(loss0)} → ${chf(sug.a)}.`;
+    const ok = HC.slice(1).filter((r) => L(r) >= 0.2 * loss0);
+    sug = ok.length ? ok.sort((x, y) => x.trd - y.trd)[0] : HC.slice(1).sort((x, y) => Math.abs(L(x)) - Math.abs(L(y)))[0];
+    why = ok.length ? `It removes ${fmtU(100 * (1 - L(sug) / loss0), 0)}% of the loss in "${esc(nmL)}" (${chf(loss0)} → ${chf(L(sug))}) with the least trading (${chf(sug.trd, false)}). In the other move, your result becomes ${chf(O(sug))} instead of ${chf(O(HC[0]))}.`
+      : `No hedge removes 80% of the loss; this one protects best: ${chf(loss0)} → ${chf(L(sug))}.`;
   }
-  $("suggest").innerHTML = `<div class="k">Suggested hedge${sug ? `: <b>${esc(sug.nm)}</b>` : ": none"}</div><div>${why}</div>
+  $("suggest").innerHTML = pre + `<div class="k">Suggested hedge${sug ? `: <b>${esc(sug.nm)}</b>` : ": none"}</div><div>${why}</div>
     <div class="s">Rule used: among the hedges that remove at least 80% of the loss in the move you protect against, the one that trades the fewest bonds. How much of it to do (the slider below) depends on your view on rates, so the tool does not choose it for you.</div>
     ${sug && sug.k !== sst.hedge ? `<button class="btn primary" id="useSug" data-h="${sug.k}">Use this hedge</button>` : sug ? `<div class="s"><b>✓ This is your current hedge.</b></div>` : ""}`;
   if ($("useSug")) $("useSug").addEventListener("click", (ev) => { cur().hedge = ev.target.dataset.h; rerender(); });
