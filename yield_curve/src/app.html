@@ -79,11 +79,11 @@ small { color: var(--text-secondary); }
 .card .d { font-size: 14px; margin-top: 4px; }
 .card.custom { background: #f3f4f6; }
 .card.custom.on { background: #fff8f3; }
-.cin.c3 { display: flex; gap: 8px; flex-wrap: wrap; }
+.cin.c3 { display: flex; gap: 10px; flex-wrap: wrap; }
 .cin.c3 input::-webkit-inner-spin-button, .cin.c3 input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .cin.c3 input { -moz-appearance: textfield; }
-.cin.c3 label { display: flex; align-items: center; gap: 4px; }
-.card .cin.c3 input { width: 64px; padding: 6px 6px; }
+.cin.c3 label { display: flex; align-items: center; gap: 3px; }
+.card .cin.c3 input { width: 54px; padding: 6px 5px; }
 .card .cin { margin-top: 8px; display: flex; gap: 8px; align-items: center; }
 .card .cin input { width: 120px; padding: 7px 9px; border: 2px solid var(--s2); border-radius: 6px; font: inherit; font-weight: 700; background: #fff; }
 .sev { white-space: nowrap; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 8px; background: #f1f2f4; color: #444; margin-left: 6px; }
@@ -354,7 +354,7 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
       <ol>
         <li><b>Step 1, portfolio</b>: the insurer's bonds and promises by maturity, at today's value. Start from the example insurer or a blank table; enter totals + percentages or each amount. A maturity can be switched off with its checkbox.</li>
         <li><b>Step 2, direction</b>: do you fear that rates fall or rise?</li>
-        <li><b>Step 3, move to protect against</b>: one curve move in that direction, applied instantly to today's curve. Observed: real moves from 2019, 2015, 2008, 2022. Hypothetical: A (2019 shape replayed, SNB at 0%), B (about three SNB hikes: Aug-Dec 2022 shape scaled to +75 bp at 1 year), or a custom move (you type the change at 1y, 10y and 30y; maturities in between follow a straight line).</li>
+        <li><b>Step 3, move to protect against</b>: one curve move in that direction, applied instantly to today's curve. Observed: real moves from 2019, 2015, 2008, 2022. Hypothetical: A (2019 shape replayed, SNB at 0%), B (about three SNB hikes: Aug-Dec 2022 shape scaled to +75 bp at 1 year), or a custom move (you type the change at 1y, 10y and 30y in percentage points; maturities in between follow a straight line).</li>
         <li><b>Step 4, other direction</b>: the move in the opposite direction, to see what protection costs if you are wrong. Then <b>Generate scenario</b> saves your answers as Scenario 1, 2, ... at the top (✏️ renames it, ⚙︎ changes its answers).</li>
         <li><b>Step 5, choose your hedge</b>: compare the hedges, see the suggested one, then pick which Confederation bonds to trade (hedge type) and how much of it to do (hedge ratio, 100% = the full hedge). Advanced, optional: the history window, i.e. which past months define the 3 movements and the monthly risk (standard: full 1998-2026). Then <b>Confirm this hedge</b>.</li>
         <li><b>Step 6, final results</b>: the result of your decision at the top, and "good to know" details below.</li>
@@ -556,7 +556,8 @@ function customDy(s) {
   const [a, b, c] = cust3(s);
   return YRS.map((t) => (t <= 10 ? a + (b - a) * (t - 1) / 9 : b + (c - b) * (t - 10) / 20));
 }
-const custLabel = (s) => { const [a, b, c] = cust3(s); return a === b && b === c ? `${fmt(a, 0)} bp` : `1y ${fmt(a, 0)}, 10y ${fmt(b, 0)}, 30y ${fmt(c, 0)} bp`; };
+const pp = (v) => fmt(v / 100, 2) + "%";
+const custLabel = (s) => { const [a, b, c] = cust3(s); return a === b && b === c ? `${pp(a)} at every maturity` : `1y ${pp(a)}, 10y ${pp(b)}, 30y ${pp(c)}`; };
 function scen(s, k) { return k === "custom" ? { dy: customDy(s), kind: "hypothetical", label: `Custom move ${custLabel(s)}` } : SC[k]; }
 const nameOf = (s, k) => (k === "custom" ? `Custom move (${custLabel(s)})` : NAME[k]);
 function inputsOf(s) {
@@ -632,8 +633,8 @@ function renderWizard() {
     $("scList").innerHTML = (allGain ? `<div class="warnbox" style="grid-column:1/-1"><b>Note:</b> for this portfolio, every move in this direction is a <b>gain</b>. The danger is the other direction: go back to step 2 and choose "${st.dir === "rise" ? "Rates fall" : "Rates rise"}" if you want to protect the surplus.</div>` : "") + keys.map((k) => card("sc", k, st.main, sevOf(keys))).join("") +
       `<label class="card custom ${st.main === "custom" ? "on" : ""}"><input type="radio" name="sc" value="custom" ${st.main === "custom" ? "checked" : ""}><div style="flex:1">
         <div class="top"><span class="ttl">Custom move</span><span class="res" id="customRes">${ex ? chf(ex.custom) : ""}</span></div>
-        <div class="d">Your own move, in bp (100 bp = 1 point; negative = fall). Maturities in between follow a straight line.</div>
-        <div class="cin c3">${["1y", "10y", "30y"].map((m, j) => `<label>${m} <input type="number" class="custBp" data-j="${j}" step="5" value="${cust3(st)[j]}"></label>`).join("")}</div>
+        <div class="d">Change of each rate, in percentage points (−0.50 = the rate falls by half a point, e.g. 1.00% → 0.50%). Maturities in between follow a straight line.</div>
+        <div class="cin c3">${["1y", "10y", "30y"].map((m, j) => `<label>${m} <input type="text" inputmode="decimal" class="custBp" data-j="${j}" value="${Number.isNaN(cust3(st)[j]) ? "" : (cust3(st)[j] / 100).toFixed(2)}">%</label>`).join("")}</div>
         <div id="custBars">${miniMove(customDy(st))}</div>
         <div class="d"><span class="tag hyp">hypothetical</span></div></div></label>`;
   }
@@ -701,7 +702,8 @@ $("dirSeg").addEventListener("click", (ev) => {
 $("scList").addEventListener("change", (ev) => { if (ev.target.name === "sc") { st.main = ev.target.value; renderWizard(); } });
 $("scList").addEventListener("input", (ev) => {
   if (!ev.target.classList.contains("custBp")) return;
-  const v = ev.target.value.trim() === "" ? NaN : Number(ev.target.value);
+  const raw = ev.target.value.trim().replace(",", ".").replace("%", "").replace("−", "-");
+  const v = raw === "" || raw === "-" ? NaN : Math.round(Number(raw) * 10000) / 100;
   st.custom = cust3(st).slice(); st.custom[+ev.target.dataset.j] = v; st.main = "custom";
   const okAll = st.custom.every((x) => !Number.isNaN(x));
   if (okAll) $("custBars").innerHTML = miniMove(customDy(st));
@@ -784,7 +786,7 @@ function tryNext(k) {
     if (st.main === "custom") {
       const bad = cust3(st).some((x) => Number.isNaN(x));
       const m = bad ? [] : E.validate(D, { shock: customDy(st) }).filter((x) => x.startsWith("ERROR"));
-      if (bad || m.length) { alertBox("ERROR custom move: type a number of basis points in all three boxes" + (m.length ? " (" + m[0] + ")" : "")); return; }
+      if (bad || m.length) { alertBox("ERROR custom move: type a change in % in all three boxes" + (m.length ? " (" + m[0] + ")" : "")); return; }
     }
   }
   if (k === 3 && !st.alt) return;
