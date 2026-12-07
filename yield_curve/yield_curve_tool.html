@@ -1797,9 +1797,17 @@ function render(inp, s) {
   $("tradeNote").textContent = (inp.hedge === "none" ? "No hedge chosen: the lines show H1 for reference. " : "") +
     "Dashed line = your size. Dotted line = surplus today. Hover for exact amounts.";
   const tr = Object.entries(M.applied);
-  table("tblTrades", ["Trade", "Amount (present value)", "What it means"], tr.length ? tr.map(([k, x]) => [k, { v: chf(x), c: cls(x) }, tradeTxt(k, x)])
-    .concat([["Net cash released", { v: chf(H.cash) }, "positive = cash freed by the trades"], ["Smallest holding after", { v: chf(H.minHolding, false), c: H.minHolding < 0 ? "neg" : "" }, H.minHolding < 0 ? "negative: sells more than the insurer owns" : "all holdings stay at zero or above"]])
-    : [["none", "–", "no trades"]]);
+  {
+    const A0 = inp.A, pos = H.pos, hasT = tr.length && inp.hedge !== "none" && inp.ratio > 0;
+    const sumB = E.sum(A0), sumA = E.sum(A0.map((v, i) => v + pos[i]));
+    const tt = tr.map(([k, x]) => tradeTxt(k, x)).join("; ");
+    const head = hasT ? `<p style="margin:0 0 4px;font-size:16px"><b>To do:</b> ${tt[0].toUpperCase() + tt.slice(1)}.</p>
+      <p class="note" style="margin:0 0 10px">Bonds traded: ${chf(E.sum(tr.map(([, x]) => Math.abs(x))), false)} · ${H.cash > 0.05 ? `frees ${chf(H.cash, false)} of cash` : H.cash < -0.05 ? `needs ${chf(-H.cash, false)} of cash` : "no cash needed (sales pay for the purchases)"}</p>` : `<p style="margin:0 0 10px">No hedge: no trades.</p>`;
+    const rows = E.MAT_LABEL.map((m, i) => (A0[i] || pos[i] ? `<tr><td>${m}</td><td>${chf(A0[i], false)}</td><td class="${Math.abs(pos[i]) < 0.05 ? "" : cls(pos[i])}">${Math.abs(pos[i]) < 0.05 ? "–" : (pos[i] > 0 ? "buy " : "sell ") + chf(Math.abs(pos[i]), false)}</td><td${A0[i] + pos[i] < -0.05 ? ' class="neg"' : ""}><b>${chf(A0[i] + pos[i], false)}</b></td></tr>` : "")).join("");
+    $("tblTrades").innerHTML = head + `<div class="tw"><table><thead><tr><th>Maturity</th><th>Bonds before (your portfolio)</th><th>Trade</th><th>Bonds after (hedged)</th></tr></thead><tbody>${rows}${Math.abs(H.cash) > 0.05 ? `<tr><td>Cash</td><td>–</td><td class="${cls(H.cash)}">${H.cash > 0 ? "+" : "−"}${chf(Math.abs(H.cash), false)}</td><td><b>${chf(H.cash, false)}</b></td></tr>` : ""}</tbody>
+      <tfoot><tr><th>Total (bonds${Math.abs(H.cash) > 0.05 ? " + cash" : ""})</th><th>${chf(sumB, false)}</th><th>${Math.abs(sumA - sumB) < 0.05 ? "net 0" : `${chf(Math.abs(sumA - sumB), false)} of bonds ${sumA > sumB ? "bought" : "sold"} net`}</th><th>${chf(sumA + (Math.abs(H.cash) > 0.05 ? H.cash : 0), false)}</th></tr></tfoot></table></div>
+      ${H.minHolding < -0.05 ? `<div class="warnbox">Careful: this sells more of a bond than the insurer owns (a short position).</div>` : ""}<p class="note">Promises do not change: only the bonds are traded. Amounts at today's prices.</p>`;
+  }
   table("tblExpo", ["", "Level", "Slope", "Curvature", "Total gap per 1 bp"],
     [["No hedge", ...U.e.slice(0, 3).map((v) => chf(v, true, 0.001)), chf(E.sum(U.g), true, 0.001)], ["With hedge", ...H.e.slice(0, 3).map((v) => chf(v, true, 0.001)), chf(E.sum(H.g), true, 0.001)]]);
 
