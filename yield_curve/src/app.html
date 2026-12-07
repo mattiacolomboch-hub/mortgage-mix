@@ -190,7 +190,10 @@ span.neg, .tile .v.neg { color: var(--bad); } span.pos, .tile .v.pos { color: va
 .sizeIn { display: grid; grid-template-columns: 300px 1fr; gap: 24px; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-top: 8px; }
 .sizeIn input[type=range] { width: 100%; } .rlab { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); }
 .b2foot { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-top: 14px; } .b2foot details.i { margin: 8px 0 0; }
-table.opt td, table.opt th { padding: 8px 10px; } table.opt tr.cur td { background: #fff8f3; font-weight: 700; }
+table.opt td, table.opt th { padding: 8px 10px; } table.opt tr.cur td { background: #ffeadb; font-weight: 800; border-top: 1px solid #f6b48f; border-bottom: 1px solid #f6b48f; }
+table.opt tr.cur td:first-child { box-shadow: inset 4px 0 0 var(--s2); }
+table.opt td.pos { color: #157a32; } table.opt td.neg { color: #c62828; }
+.selpill { display: inline-block; background: var(--s2); color: #fff; border-radius: 10px; padding: 3px 10px; font-size: 13px; font-weight: 700; }
 .sw { border: 1px solid #c8cdd4; border-radius: 6px; padding: 4px 10px; font-size: 13px; background: #fff; font-weight: 600; cursor: pointer; }
 .sw:hover { border-color: var(--s2); }
 @media (max-width: 900px) { .bub { grid-template-columns: repeat(2, 1fr); } .sizeIn { grid-template-columns: 1fr; } }
@@ -1053,7 +1056,7 @@ function render(inp, s) {
   $("hedgeCmp").innerHTML = `<div class="tw"><table class="opt"><thead><tr><th>Hedge</th><th>If "${esc(nmMain)}"</th><th>If "${esc(nmAlt)}"</th><th>Normal month</th><th>Bonds traded</th><th></th></tr></thead><tbody>` +
     HC.map((r) => `<tr class="${r.k === sst.hedge ? "cur" : ""}"><td title="${esc(E.HEDGES[r.k].label)}">${sug && r.k === sug.k ? "★ " : ""}${HEDGE_SHORT[r.k][0]}<div class="sub" style="font-weight:400;font-size:12px">${HEDGE_SHORT[r.k][1]}</div></td>
       <td class="${cls(r.a)}">${chf(r.a)}</td><td class="${cls(r.b)}">${chf(r.b)}</td><td>${pm(r.rng)}</td><td>${chf(r.trd, false)}</td>
-      <td>${r.k === sst.hedge ? "selected" : `<button class="sw" data-h="${r.k}">Switch</button>`}</td></tr>`).join("") + `</tbody></table></div>`;
+      <td>${r.k === sst.hedge ? `<span class="selpill">✓ selected</span>` : `<button class="sw" data-h="${r.k}">Switch</button>`}</td></tr>`).join("") + `</tbody></table></div>`;
   legend("legHedges", [[`If "${nmMain}"`, COLORS.s1], [`If "${nmAlt}"`, COLORS.s2]]);
   barChart("chHedges", { groups: HC.map((r) => ({ none: "No hedge", dur10: "Duration\n→ 10y", dur30: "Duration\n→ 30y", H1: "H1\nlevel", H2: "H2\nlevel + slope", H3: "H3\nall 3" })[r.k]), yLabel: "Change in surplus (CHF million)",
     series: [{ name: `If "${nmMain}"`, color: COLORS.s1, values: HC.map((r) => r.a), label: 1 }, { name: `If "${nmAlt}"`, color: COLORS.s2, values: HC.map((r) => r.b), label: 1 }] });
