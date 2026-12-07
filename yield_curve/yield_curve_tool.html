@@ -197,6 +197,8 @@ table.opt td.pos { color: #157a32; } table.opt td.neg { color: #c62828; }
 .sw { border: 1px solid #c8cdd4; border-radius: 6px; padding: 4px 10px; font-size: 13px; background: #fff; font-weight: 600; cursor: pointer; }
 .sw:hover { border-color: var(--s2); }
 @media (max-width: 900px) { .bub { grid-template-columns: repeat(2, 1fr); } .sizeIn { grid-template-columns: 1fr; } }
+.durl { margin-top: 8px; padding-top: 7px; border-top: 1px dashed #d5d9de; font-size: 13px; color: var(--text-secondary); }
+.cchip { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 </style>
 </head>
 <body>
@@ -330,10 +332,10 @@ table.opt td.pos { color: #157a32; } table.opt td.neg { color: #c62828; }
     <details class="gk"><summary>Why duration alone gets it wrong, and how the curve moves</summary>
     <div class="story" id="story1"></div>
     <div class="grid2" style="margin-top:16px">
+      <div class="panel"><h2>Same numbers as a chart <span class="tag calc">Calculated</span></h2><div id="legWays" class="legend"></div><div class="chart" id="chWays"></div>
+        <p class="note">CHF million. Grey = duration alone: every maturity moves by the average move. Orange = our tool: every cash flow repriced on the new curve. Pale blue = intermediate step of our tool (each maturity separately, without convexity).</p></div>
       <div class="panel"><h2>The curve before and after <span class="tag obs">Observed</span> today + <span class="tag hyp">scenario</span></h2><div id="legCurve" class="legend"></div><div class="chart" id="chCurve"></div>
         <p class="note">Spot rates of Confederation bonds (% per year). Today = SNB curve of 30 Nov 2026.</p></div>
-      <div class="panel"><h2>Change in surplus, three ways <span class="tag calc">Calculated</span></h2><div id="legWays" class="legend"></div><div class="chart" id="chWays"></div>
-        <p class="note">Chart in CHF million. Duration-only: every maturity moves by the average move. First-order: gradient · move (each maturity separately). Exact: every cash flow repriced on the new curve (includes convexity). The exact number is the one to report.</p></div>
     </div>
     </details>
     <details class="gk"><summary>Where the change comes from (level, slope, curvature) and all moves without a hedge</summary>
@@ -1632,6 +1634,14 @@ $("stepnav").addEventListener("click", (ev) => {
 });
 
 // ---------- results ----------
+// how far duration alone is from the exact number, in plain words
+function durErr(u) {
+  const d = u.durationOnly, e = u.exact;
+  if (Math.abs(e) < 0.05) return "–";
+  if (Math.sign(d) !== Math.sign(e)) return "wrong direction";
+  const r = Math.abs(d / e) - 1;
+  return Math.abs(r) < 0.05 ? "about right" : `${fmtU(Math.abs(r) * 100, 0)}% too ${r > 0 ? "big" : "small"}`;
+}
 const tradeTxt = (k, x) => (k.startsWith("switch") ? (x >= 0 ? `sell ${chf(x / 5, false)} of each 1-5y bond, buy ${chf(x, false)} at ${k.slice(7)}` : `sell ${chf(-x, false)} at ${k.slice(7)}, buy ${chf(-x / 5, false)} of each 1-5y bond`)
   : k === "short 1-5y" ? (x <= 0 ? `sell ${chf(-x / 5, false)} of each 1-5y bond` : `buy ${chf(x / 5, false)} of each 1-5y bond`) : (x >= 0 ? `buy ${chf(x, false)} at ${k}` : `sell ${chf(-x, false)} at ${k}`));
 // normal month: every past monthly move applied to today's portfolio; range of the middle 90%
@@ -1675,9 +1685,9 @@ function render(inp, s) {
   $("finTitle").textContent = `Step 6 · Final results: ${s.name}`;
   $("story1").innerHTML = `<h2 style="margin:0 0 4px">Duration alone vs our tool, no hedge</h2>
     <div><b>Surplus</b> = value of the bonds − value of the promises, both at today's curve (like a net present value). Today it is ${chf(M.surplus0, false)}. Each number below is how much the surplus changes if the move happened today, in CHF and in % of today's surplus.</div>
-    <div class="tw"><table style="margin-top:8px"><thead><tr><th></th><th style="text-align:left">Move</th><th>Duration-only says</th><th>Our tool (exact)</th></tr></thead><tbody>
-    <tr><td>The move you protect against</td><td style="text-align:left">${esc(nmMain)}</td>${cell(uMain.durationOnly)}${cell(uMain.exact)}</tr>
-    <tr><td>If rates go the other way</td><td style="text-align:left">${esc(nmAlt)}</td>${cell(uAlt.durationOnly)}${cell(uAlt.exact)}</tr>
+    <div class="tw"><table style="margin-top:8px"><thead><tr><th></th><th style="text-align:left">Move</th><th><span class="cchip" style="background:${COLORS.s4}"></span>Duration alone (classic)</th><th><span class="cchip" style="background:${COLORS.s2}"></span>Our tool (exact)</th><th>Duration's error</th></tr></thead><tbody>
+    <tr><td>The move you protect against</td><td style="text-align:left">${esc(nmMain)}</td>${cell(uMain.durationOnly)}${cell(uMain.exact)}<td>${durErr(uMain)}</td></tr>
+    <tr><td>If rates go the other way</td><td style="text-align:left">${esc(nmAlt)}</td>${cell(uAlt.durationOnly)}${cell(uAlt.exact)}<td>${durErr(uAlt)}</td></tr>
     </tbody></table></div>`;
 
   // ---- tab 1 ----
@@ -1686,8 +1696,8 @@ function render(inp, s) {
   const bub = (k, v, sub, c = "") => `<div class="tile"><div class="k">${k}</div><div class="v ${c}">${v}</div><div class="s">${sub}</div></div>`;
   $("tiles1").innerHTML =
     bub("Surplus today", chf(S0, false), `<span title="What the bonds are worth today minus what the promises are worth today, at today's SNB curve (like a net present value).">Bonds ${chf(E.sum(inp.A), false)} − promises ${chf(E.sum(inp.L), false)} ⓘ</span>`) +
-    bub(`If "${esc(nmMain)}" ${tagOf(inp.main)}`, chf(S0 + uMain.exact, false), `<span class="${cls(uMain.exact)}">${chf(uMain.exact)}</span> (${pct(uMain.exact)})`, cls(uMain.exact)) +
-    bub(`If "${esc(nmAlt)}" ${tagOf(inp.alt)}`, chf(S0 + uAlt.exact, false), `<span class="${cls(uAlt.exact)}">${chf(uAlt.exact)}</span> (${pct(uAlt.exact)})`, cls(uAlt.exact)) +
+    bub(`If "${esc(nmMain)}" ${tagOf(inp.main)}`, chf(S0 + uMain.exact, false), `<span class="${cls(uMain.exact)}">${chf(uMain.exact)}</span> (${pct(uMain.exact)})<div class="durl">Duration alone would say <b>${chf(uMain.durationOnly)}</b> · ${durErr(uMain)}</div>`, cls(uMain.exact)) +
+    bub(`If "${esc(nmAlt)}" ${tagOf(inp.alt)}`, chf(S0 + uAlt.exact, false), `<span class="${cls(uAlt.exact)}">${chf(uAlt.exact)}</span> (${pct(uAlt.exact)})<div class="durl">Duration alone would say <b>${chf(uAlt.durationOnly)}</b> · ${durErr(uAlt)}</div>`, cls(uAlt.exact)) +
     bub(`In a normal month <span class="tag calc">calculated</span>`, pm(rngU), `<span title="Each past month of SNB data (1998-2026) applied to your portfolio today. 9 months out of 10 fell in this range.">9 of 10 past months: ${chf(rngU[0])} to ${chf(rngU[1])} ⓘ</span>`);
   const whyRow = (lab, f) => `<tr><td>${lab}</td><td>${f(null)}</td><td>${f(uMain)}</td><td>${f(uAlt)}</td></tr>`;
   const sideA = (u) => (u ? u.bondsAloneExact : 0), sideL = (u) => (u ? u.bondsAloneExact - u.exact : 0);
@@ -1702,11 +1712,11 @@ function render(inp, s) {
     series: [{ name: "Today", color: COLORS.ink, values: D.y0.map((v) => v * 100) },
       { name: nmMain, color: COLORS.s1, values: rMain.ynew.map((v) => v * 100) },
       { name: nmAlt, color: COLORS.s2, values: rAlt.ynew.map((v) => v * 100) }] });
-  legend("legWays", [["Duration-only", COLORS.s4], ["First-order (gradient)", COLORS.s1], ["Exact repricing", COLORS.s2]]);
+  legend("legWays", [["Duration alone (classic)", COLORS.s4], ["Intermediate step", "#a8c8f0"], ["Our tool (exact)", COLORS.s2]]);
   barChart("chWays", { groups: [nmMain, nmAlt], yLabel: "Change in surplus (CHF million)",
-    series: [{ name: "Duration-only", color: COLORS.s4, values: [uMain.durationOnly, uAlt.durationOnly], label: 1 },
-      { name: "First-order", color: COLORS.s1, values: [uMain.firstOrder, uAlt.firstOrder], label: 1 },
-      { name: "Exact", color: COLORS.s2, values: [uMain.exact, uAlt.exact], label: 1, outline: 1 }] });
+    series: [{ name: "Duration alone (classic)", color: COLORS.s4, values: [uMain.durationOnly, uAlt.durationOnly], label: 1 },
+      { name: "Intermediate step (no convexity)", color: "#a8c8f0", values: [uMain.firstOrder, uAlt.firstOrder], label: 1 },
+      { name: "Our tool (exact)", color: COLORS.s2, values: [uMain.exact, uAlt.exact], label: 1, outline: 1 }] });
   legend("legParts", [["Level", COLORS.s1], ["Slope", COLORS.s2], ["Curvature", COLORS.s3], ["Rest (9 movements)", COLORS.s4]]);
   const pk = ["level", "slope", "curvature", "rest"];
   barChart("chParts", { groups: [`${nmMain}\ntotal ${chf(uMain.firstOrder)}`, `${nmAlt}\ntotal ${chf(uAlt.firstOrder)}`], yLabel: "CHF million (first-order)",
