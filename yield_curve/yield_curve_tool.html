@@ -1309,7 +1309,7 @@ function renderWizard() {
     2: st.main ? `${nameOf(st, st.main)}${ex ? ": " + chf(ex[st.main]) + " (no hedge)" : ""}` : "",
     3: st.alt ? `${nameOf(st, st.alt)}${ex ? ": " + chf(ex[st.alt]) + " (no hedge)" : ""}` : "",
     4: done[4] ? `Bonds ${chf(E.sum(effA(st)), false)} · promises ${chf(E.sum(effL(st)), false)} · surplus ${chf(E.sum(effA(st)) - E.sum(effL(st)), false)}` : "",
-    5: st.hedge ? `${E.HEDGES[st.hedge].label}, at ${st.ratio}%` : "",
+    5: st.hedge ? `${HEDGE_SHORT[st.hedge][0]}, at ${st.ratio}%` : "",
   };
   document.querySelectorAll(".step").forEach((el) => {
     const k = Number(el.dataset.s);
@@ -1584,7 +1584,7 @@ function showResults(view) {
 function renderBar() {
   const items = saved.map((s, i) => {
     const t = s.st;
-    return `<div class="chip ${i === active && editing < 0 && $("results").style.display !== "none" ? "on" : ""}" data-i="${i}" role="button" tabindex="0"><div class="nm"><span class="nmt">${esc(s.name)}</span><button class="ren" data-i="${i}" title="Rename">✏️</button></div><button class="edt" data-i="${i}" title="Change the answers of this scenario">⚙︎</button><span>${nameOf(t, t.main)} vs ${nameOf(t, t.alt)} · ${E.HEDGES[t.hedge].label.split(":")[0]} ${t.hedge === "none" ? "" : t.ratio + "%"}</span></div>`;
+    return `<div class="chip ${i === active && editing < 0 && $("results").style.display !== "none" ? "on" : ""}" data-i="${i}" role="button" tabindex="0"><div class="nm"><span class="nmt">${esc(s.name)}</span><button class="ren" data-i="${i}" title="Rename">✏️</button></div><button class="edt" data-i="${i}" title="Change the answers of this scenario">⚙︎</button><span>${nameOf(t, t.main)} vs ${nameOf(t, t.alt)} · ${HEDGE_SHORT[t.hedge][0]} ${t.hedge === "none" ? "" : t.ratio + "%"}</span></div>`;
   }).join("");
   const viewing = $("results").style.display !== "none" && active >= 0;
   $("scbar").innerHTML = `<span class="lbl">Saved scenarios:</span>${items || '<span class="note" style="margin:0">none yet: answer the questions below and click "Generate scenario".</span>'}
@@ -1731,7 +1731,7 @@ function render(inp, s) {
       const u = U.impact(SC[k].dy).exact, b = U.impact(SC[k].dy).bondsAloneExact;
       return [NAME[k], SC[k].kind, { v: chf(u), c: cls(u) }, { v: chf(b), c: cls(b) }];
     }));
-  table("tblAll", ["Move", "Type", "No hedge", hedgeOn ? `With your hedge (${esc(E.HEDGES[inp.hedge].label.split(":")[0])} at ${ratioTxt})` : "With your hedge (none chosen)"],
+  table("tblAll", ["Move", "Type", "No hedge", hedgeOn ? `With your hedge (${HEDGE_SHORT[inp.hedge][0]} at ${ratioTxt})` : "With your hedge (none chosen)"],
     allKeys.map((k) => {
       const u = U.impact(SC[k].dy).exact, h = H.impact(SC[k].dy).exact;
       return [NAME[k], SC[k].kind, { v: chf(u), c: cls(u) }, { v: hedgeOn ? chf(h) : "–", c: hedgeOn ? cls(h) : "" }];
@@ -1776,7 +1776,7 @@ function render(inp, s) {
   // ---- tab 2 ----
   const traded = E.sum(Object.values(M.applied).map((x) => Math.abs(x)));
   $("tiles2").innerHTML = `
-    <div class="tile"><div class="k">Your hedge</div><div class="v" style="font-size:18px">${esc(E.HEDGES[inp.hedge].label)}</div><div class="s">At ${ratioTxt} of the full hedge. Bonds traded: ${chf(traded, false)}.</div></div>
+    <div class="tile"><div class="k">Your hedge</div><div class="v" style="font-size:18px">${HEDGE_SHORT[inp.hedge][0]}</div><div class="s">At ${ratioTxt} of the full hedge. Bonds traded: ${chf(traded, false)}.</div></div>
     <div class="tile hl"><div class="k">"${esc(nmMain)}": no hedge → with hedge</div><div class="v" style="font-size:19px">${chf(uMain.exact)} → ${chf(rMain.exact)}</div><div class="s">What the hedge protects.</div></div>
     <div class="tile hl"><div class="k">"${esc(nmAlt)}": no hedge → with hedge</div><div class="v" style="font-size:19px">${chf(uAlt.exact)} → ${chf(rAlt.exact)}</div><div class="s">What the protection costs you if rates go the other way.</div></div>
     <div class="tile"><div class="k">Normal month: no hedge → with hedge</div><div class="v" style="font-size:19px">${pm(rngU)} → ${pm(rngH)}</div><div class="s">Range of 9 out of 10 past months.</div></div>`;
@@ -1790,7 +1790,7 @@ function render(inp, s) {
   const n = to.length - 1, hN = to[n].ratio;
   const a0 = to[0].main, a1 = (to[n].main - a0) / hN, b0 = to[0].alt, b1 = (to[n].alt - b0) / hN;
   const hStar = Math.abs(a1 - b1) > 1e-9 ? (b0 - a0) / (a1 - b1) : NaN;
-  const hName = inp.hedge === "none" ? "H1" : E.HEDGES[inp.hedge].label.split(":")[0];
+  const hName = inp.hedge === "none" ? "H1" : HEDGE_SHORT[inp.hedge][0];
   if (Number.isFinite(hStar) && hStar >= 0 && hStar <= hN) {
     const v = a0 + a1 * hStar, hp = Math.round(hStar * 100);
     $("balance").innerHTML = `<b>Balanced ratio: ${hp}% of ${esc(hName)}</b>, where the two lines cross: both moves give about ${chf(v)}. This is the best result you can be sure of in both moves: at any other ratio, one of the two is worse.
