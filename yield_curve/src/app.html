@@ -563,7 +563,7 @@ const gv = (n) => (n == null || Number.isNaN(n) ? "" : grp(n));
 function syncPct(s) { if (s.mode === "pct") { s.A = s.pA.map((p) => (s.totA * p) / 100); s.L = s.pL.map((p) => (s.totL * p) / 100); } }
 const pctSum = (s, arr) => E.sum(arr.map((p, i) => (s.on[i] ? p || 0 : 0)));
 const fmtP = (p) => (p == null || Number.isNaN(p) ? "" : String(Math.round(p * 100) / 100));
-const freshState = () => ({ dir: null, main: null, alt: null, custom: [-50, -50, -50], ...emptyPortfolio(), mode: "pct", hedge: "none", ratio: 100, win: "full", winA: "2008-01", winB: "2021-12" });
+const freshState = () => ({ dir: null, main: null, alt: null, custom: [-50, -50, -50], custom2: [50, 50, 50], ...emptyPortfolio(), mode: "pct", hedge: "none", ratio: 100, win: "full", winA: "2008-01", winB: "2021-12" });
 let st = freshState();
 let done = {};
 let stepOpen = 4;
@@ -575,15 +575,17 @@ const effA = (s) => s.A.map((v, i) => (s.on[i] ? v : 0));
 const effL = (s) => s.L.map((v, i) => (s.on[i] ? v : 0));
 // custom move: the user types 1y, 10y and 30y; maturities in between lie on a straight line
 const YRS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30];
-const cust3 = (s) => (Array.isArray(s.custom) ? s.custom : [s.custom, s.custom, s.custom]);
-function customDy(s) {
-  const [a, b, c] = cust3(s);
+// two custom moves: "custom" (step 3, protected move) and "custom2" (step 4, other direction)
+const isCust = (k) => k === "custom" || k === "custom2";
+const cust3 = (s, f = "custom") => { const c = s[f] ?? (f === "custom2" ? 50 : -50); return Array.isArray(c) ? c : [c, c, c]; };
+function customDy(s, f = "custom") {
+  const [a, b, c] = cust3(s, f);
   return YRS.map((t) => (t <= 10 ? a + (b - a) * (t - 1) / 9 : b + (c - b) * (t - 10) / 20));
 }
 const pp = (v) => fmt(v / 100, 2) + "%";
-const custLabel = (s) => { const [a, b, c] = cust3(s); return a === b && b === c ? `${pp(a)} at every maturity` : `1y ${pp(a)}, 10y ${pp(b)}, 30y ${pp(c)}`; };
-function scen(s, k) { return k === "custom" ? { dy: customDy(s), kind: "hypothetical", label: `Custom move ${custLabel(s)}` } : SC[k]; }
-const nameOf = (s, k) => (k === "custom" ? `Custom move (${custLabel(s)})` : NAME[k]);
+const custLabel = (s, f = "custom") => { const [a, b, c] = cust3(s, f); return a === b && b === c ? `${pp(a)} at every maturity` : `1y ${pp(a)}, 10y ${pp(b)}, 30y ${pp(c)}`; };
+function scen(s, k) { return isCust(k) ? { dy: customDy(s, k), kind: "hypothetical", label: `Custom move ${custLabel(s, k)}` } : SC[k]; }
+const nameOf = (s, k) => (isCust(k) ? `Custom move (${custLabel(s, k)})` : NAME[k]);
 function inputsOf(s) {
   const window = s.win === "custom" ? { a: s.winA, b: s.winB, label: `${s.winA} to ${s.winB}` } : E.WINDOWS[s.win];
   return { A: effA(s), L: effL(s), ratio: s.ratio / 100, window, main: scen(s, s.main), alt: scen(s, s.alt),
@@ -593,7 +595,7 @@ function impactsNoHedge(s) {
   try {
     const m = E.buildModel(D, { A: effA(s), L: effL(s), window: E.WINDOWS.full, ratio: 1, hedge: "none" });
     const o = {}; for (const k of [...DIRS.fall, ...DIRS.rise]) o[k] = m.unhedged.impact(SC[k].dy).exact;
-    o.custom = m.unhedged.impact(customDy(s)).exact;
+    o.custom = m.unhedged.impact(customDy(s, "custom")).exact; o.custom2 = m.unhedged.impact(customDy(s, "custom2")).exact;
     return o;
   } catch (e) { return null; }
 }
@@ -655,16 +657,11 @@ function renderWizard() {
     const keys = DIRS[st.dir];
     const allGain = ex && keys.every((k) => ex[k] >= 0);
     $("scList").innerHTML = (allGain ? `<div class="warnbox" style="grid-column:1/-1"><b>Note:</b> for this portfolio, every move in this direction is a <b>gain</b>. The danger is the other direction: go back to step 2 and choose "${st.dir === "rise" ? "Rates fall" : "Rates rise"}" if you want to protect the surplus.</div>` : "") + keys.map((k) => card("sc", k, st.main, sevOf(keys))).join("") +
-      `<label class="card custom ${st.main === "custom" ? "on" : ""}"><input type="radio" name="sc" value="custom" ${st.main === "custom" ? "checked" : ""}><div style="flex:1">
-        <div class="top"><span class="ttl">Custom move</span><span class="res" id="customRes">${ex ? chf(ex.custom) : ""}</span></div>
-        <div class="d">Change of each rate, in percentage points (−0.50 = the rate falls by half a point, e.g. 1.00% → 0.50%). Maturities in between follow a straight line.</div>
-        <div class="cin c3">${["1y", "10y", "30y"].map((m, j) => `<label>${m} <input type="text" inputmode="decimal" class="custBp" data-j="${j}" value="${Number.isNaN(cust3(st)[j]) ? "" : (cust3(st)[j] / 100).toFixed(2)}">%</label>`).join("")}</div>
-        <div id="custBars">${miniMove(customDy(st))}</div>
-        <div class="d"><span class="tag hyp">hypothetical</span></div></div></label>`;
+      custCard("sc", "custom", st.main, ex, st.dir);
   }
   if (st.dir && stepOpen === 3) {
     const keys = DIRS[other(st.dir)];
-    $("altList").innerHTML = keys.map((k) => card("alt", k, st.alt, sevOf(keys))).join("");
+    $("altList").innerHTML = keys.map((k) => card("alt", k, st.alt, sevOf(keys))).join("") + custCard("alt", "custom2", st.alt, ex, other(st.dir));
   }
   if (stepOpen === 4) renderBS();
   const all = [1, 2, 3, 4].every((k) => done[k]);
@@ -709,32 +706,53 @@ function bsTotals() {
        <tr><th>Surplus today (bonds − promises)</th><th colspan="2" style="text-align:right">${show(a - l)}</th></tr>`;
 }
 
+function custCard(group, f, sel, ex, dir) {
+  const c = cust3(st, f), eg = dir === "fall" ? "−0.50 = the rate falls by half a point, e.g. 1.00% → 0.50%" : "+0.50 = the rate rises by half a point, e.g. 1.00% → 1.50%";
+  return `<label class="card custom ${sel === f ? "on" : ""}"><input type="radio" name="${group}" value="${f}" ${sel === f ? "checked" : ""}><div style="flex:1">
+    <div class="top"><span class="ttl">Custom move</span><span class="res" id="res_${f}">${ex ? chf(ex[f]) : ""}</span></div>
+    <div class="d">Change of each rate, in percentage points (${eg}). Maturities in between follow a straight line.</div>
+    <div class="cin c3">${["1y", "10y", "30y"].map((m, j) => `<label>${m} <input type="text" inputmode="decimal" class="custBp" data-f="${f}" data-j="${j}" value="${Number.isNaN(c[j]) ? "" : (c[j] / 100).toFixed(2)}">%</label>`).join("")}</div>
+    <div id="bars_${f}">${miniMove(customDy(st, f))}</div>
+    <div class="d"><span class="tag hyp">hypothetical</span></div></div></label>`;
+}
+function custInput(ev, listId, key) {
+  if (!ev.target.classList.contains("custBp")) return;
+  const f = ev.target.dataset.f;
+  const raw = ev.target.value.trim().replace(",", ".").replace("%", "").replace("−", "-");
+  const v = raw === "" || raw === "-" ? NaN : Math.round(Number(raw) * 10000) / 100;
+  st[f] = cust3(st, f).slice(); st[f][+ev.target.dataset.j] = v; st[key] = f;
+  const okAll = st[f].every((x) => !Number.isNaN(x));
+  if (okAll) $("bars_" + f).innerHTML = miniMove(customDy(st, f));
+  document.querySelectorAll(`#${listId} .card`).forEach((c) => c.classList.toggle("on", c.classList.contains("custom")));
+  document.querySelector(`#${listId} input[value="${f}"]`).checked = true;
+  const ex = impactsNoHedge(st); $("res_" + f).textContent = ex && okAll ? chf(ex[f]) : "";
+}
+function custOk(f) {
+  const bad = cust3(st, f).some((x) => Number.isNaN(x));
+  const m = bad ? [] : E.validate(D, { shock: customDy(st, f) }).filter((x) => x.startsWith("ERROR"));
+  if (bad || m.length) { alertBox("ERROR custom move: type a change in % in all three boxes" + (m.length ? " (" + m[0] + ")" : "")); return false; }
+  return true;
+}
 // ---------- wizard events ----------
 $("dirSeg").addEventListener("click", (ev) => {
   const b = ev.target.closest("button"); if (!b) return;
   st.dir = b.dataset.d;
-  { const c = cust3(st), sg = st.dir === "fall" ? -1 : 1;
-    st.custom = c.some((v) => v) && c.every((v) => !v || Math.sign(v) !== sg) ? c.map((v) => -v) : c.slice(); }
+  // custom moves follow the direction: flip the signs if they all point the wrong way
+  for (const [f, sg] of [["custom", st.dir === "fall" ? -1 : 1], ["custom2", st.dir === "fall" ? 1 : -1]]) {
+    const c = cust3(st, f);
+    st[f] = c.some((v) => v) && c.every((v) => !v || Math.sign(v) !== sg) ? c.map((v) => -v) : c.slice();
+  }
   if (!(DIRS[st.dir].includes(st.main) || st.main === "custom")) {
     const ex = impactsNoHedge(st);
     st.main = ex ? DIRS[st.dir].slice().sort((x, y) => ex[x] - ex[y])[0] : DIRS[st.dir][0];
     done[2] = false;
   }
-  if (!DIRS[other(st.dir)].includes(st.alt)) { st.alt = st.dir === "fall" ? "B" : "A"; done[3] = false; }
+  if (!(DIRS[other(st.dir)].includes(st.alt) || st.alt === "custom2")) { st.alt = st.dir === "fall" ? "B" : "A"; done[3] = false; }
   advance(1);
 });
 $("scList").addEventListener("change", (ev) => { if (ev.target.name === "sc") { st.main = ev.target.value; renderWizard(); } });
-$("scList").addEventListener("input", (ev) => {
-  if (!ev.target.classList.contains("custBp")) return;
-  const raw = ev.target.value.trim().replace(",", ".").replace("%", "").replace("−", "-");
-  const v = raw === "" || raw === "-" ? NaN : Math.round(Number(raw) * 10000) / 100;
-  st.custom = cust3(st).slice(); st.custom[+ev.target.dataset.j] = v; st.main = "custom";
-  const okAll = st.custom.every((x) => !Number.isNaN(x));
-  if (okAll) $("custBars").innerHTML = miniMove(customDy(st));
-  document.querySelectorAll("#scList .card").forEach((c) => c.classList.toggle("on", c.classList.contains("custom")));
-  document.querySelector('#scList input[value="custom"]').checked = true;
-  const ex = impactsNoHedge(st); $("customRes").textContent = ex && okAll ? chf(ex.custom) : "";
-});
+$("scList").addEventListener("input", (ev) => custInput(ev, "scList", "main"));
+$("altList").addEventListener("input", (ev) => custInput(ev, "altList", "alt"));
 $("altList").addEventListener("change", (ev) => { if (ev.target.name === "alt") { st.alt = ev.target.value; renderWizard(); } });
 $("bsBody").addEventListener("input", (ev) => {
   const t = ev.target;
@@ -808,13 +826,9 @@ document.querySelector('[data-next="4"]').addEventListener("click", () => tryNex
 function tryNext(k) {
   if (k === 2) {
     if (!st.main) return;
-    if (st.main === "custom") {
-      const bad = cust3(st).some((x) => Number.isNaN(x));
-      const m = bad ? [] : E.validate(D, { shock: customDy(st) }).filter((x) => x.startsWith("ERROR"));
-      if (bad || m.length) { alertBox("ERROR custom move: type a change in % in all three boxes" + (m.length ? " (" + m[0] + ")" : "")); return; }
-    }
+    if (st.main === "custom" && !custOk("custom")) return;
   }
-  if (k === 3 && !st.alt) return;
+  if (k === 3 && (!st.alt || (st.alt === "custom2" && !custOk("custom2")))) return;
   if (k === 4) {
     syncPct(st);
     if (st.mode === "pct") {
