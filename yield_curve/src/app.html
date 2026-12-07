@@ -113,6 +113,12 @@ details.gk[open] { padding-bottom: 14px; } details.gk .sub { font-weight: 400; c
 .stepnav button.apply:not(:disabled) { background: var(--navy); color: #fff; border-color: var(--navy); cursor: pointer; box-shadow: 0 0 0 3px #ffd7bf; }
 .balance { margin-top: 10px; padding: 10px 14px; background: #eef3f9; border-radius: 8px; }
 .balance .btn { margin-left: 8px; padding: 5px 10px; font-size: 14px; }
+details.i { margin-top: 10px; } details.i > summary { cursor: pointer; color: var(--text-secondary); font-size: 14px; font-weight: 600; }
+.sub { font-size: 14px; font-weight: 400; color: var(--text-secondary); }
+.cards.compact { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cards.compact .card { padding: 9px 11px; } .cards.compact .ttl { font-size: 15px; } .cards.compact .d { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+.sugline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: #eef7ee; border-radius: 8px; padding: 9px 12px; margin: 4px 0 10px; }
+.sugline .btn { padding: 5px 12px; font-size: 14px; }
 .exnote:empty { display: none; } .exnote { margin: 10px 0 0; font-size: 14px; color: var(--text-secondary); }
 p.intro { margin: 0 0 6px; } ul.intro { margin: 0 0 8px; padding-left: 22px; } ul.intro li { margin: 2px 0; }
 .setup { background: #f1f3f6; border-radius: 10px; padding: 14px 16px; margin: 12px 0 14px; border-bottom: 2px dashed #b9c0ca; }
@@ -171,9 +177,8 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
 <body>
 <header>
   <nav class="hnav"><button data-info="t5">How it works</button><button data-info="t4">Validation</button></nav>
-  <h1>Yield-curve risk X-ray: how much of a Swiss insurer's surplus to hedge, and with which maturities</h1>
-  <p>For the ALM team of a Swiss life insurer: replays real CHF curve moves (SNB data 1997-2026) on today's balance sheet, explains the loss in three movements (level, slope, curvature) found by principal component analysis, and computes the hedge that neutralises them.
-  &nbsp;<span class="tag obs">Observed</span> SNB data &nbsp;<span class="tag calc">Calculated</span> by the tool &nbsp;<span class="tag hyp">Hypothetical</span> invented insurer, forward scenarios, trades</p>
+  <h1>Yield-curve risk X-ray</h1>
+  <p>How much of a Swiss life insurer's surplus to hedge, and with which bonds. &nbsp;<span class="tag obs">Observed</span> SNB data &nbsp;<span class="tag calc">Calculated</span> by the tool &nbsp;<span class="tag hyp">Hypothetical</span> insurer and scenarios</p>
 </header>
 
 <div class="wrap">
@@ -190,7 +195,7 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
 
     <div class="step" data-s="2"><div class="head"><div class="num">2</div><div><div class="q">Which move do you want to protect against?</div><div class="sum"></div></div><button class="btn chg">Change</button></div>
       <div class="body">
-        <p class="note" style="margin-top:0">Each option is a real or hypothetical move of the Swiss curve. The number on the right is what it would do to your surplus today, without any hedge. Pick the shape that matches your view: the bars show how much each maturity moves, 1 year on the left to 30 years on the right.</p>
+        <p class="note" style="margin-top:0">Amount = effect on your surplus today, without a hedge. Bars = how much each maturity moves (1y left, 30y right). Hover a card for details.</p>
         <div class="cards" id="scList"></div>
         <button class="btn primary next" data-next="2">Next →</button>
       </div></div>
@@ -239,14 +244,16 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
     <button class="apply" id="applyCh" disabled>Apply changes</button>
   </div>
   <div id="decide">
-    <h2 class="part" style="border:0;padding-top:0;margin-top:6px">Step 5 · Choose your hedge <span class="sub">only what you need to decide; the full results come after</span></h2>
+    <h2 class="part" style="border:0;padding-top:0;margin-top:6px">Step 5 · Choose your hedge</h2>
     <div id="warn1"></div>
     <div class="tiles" id="tiles1"></div>
-    <div class="suggest" id="suggest" style="margin-top:16px"></div>
-    <div class="grid2" style="margin-bottom:16px">
-    <div class="panel"><h2>The hedges side by side (each at 100%)</h2><div id="legHedges" class="legend"></div><div class="chart" id="chHedges"></div><div id="hedgeCmp"></div>
-      <p class="note">Exact change in the surplus with each full hedge, in your two moves. "Bonds traded" = total value of the bonds sold and bought (one-way for a switch).</p></div>
-    <div class="panel howto"><h2>How to choose</h2>
+    <div class="panel" style="margin-top:16px">
+      <h2>Compare the hedges <span class="sub">each at 100%</span></h2>
+      <div id="suggest"></div>
+      <div id="legHedges" class="legend"></div><div class="chart" id="chHedges" style="max-width:820px"></div>
+      <details class="i"><summary>Show as a table</summary><div id="hedgeCmp"></div>
+        <p class="note">Exact change in the surplus with each full hedge. "Bonds traded" = value of the bonds sold and bought (one-way for a switch).</p></details>
+      <details class="i"><summary>ⓘ How to choose</summary><div class="howto">
       <p>A hedge means changing your bonds so that the move you fear hurts less. Read the table with three questions:</p>
       <ol>
         <li><b>Does it protect?</b> Column of the move you protect against: the closer to zero, the better.</li>
@@ -255,25 +262,27 @@ td.neg { color: var(--bad); } td.pos { color: var(--good); }
       </ol>
       <p><b>Rule of thumb:</b> pick the hedge that brings the first column close to zero with the least trading. A hedge that trades a lot and still loses (often duration-matching into 10y) is the example of why "duration alone" is not enough.</p>
       <p><b>Then the slider: how much of it?</b> 100% locks the surplus in both moves. Less than 100% keeps part of the risk and part of the gain. It depends on your view: the more sure you are that the feared move happens, the closer to 100%.</p>
-    </div></div>
-    <div class="story" id="story2"></div>
-    <div class="panel hedgepick" style="margin-bottom:16px"><h2>Choose your hedge</h2>
-        <div class="cards" id="hedgeList"></div>
-        <p style="margin:14px 0 4px"><b>How much of this hedge? <span id="ratioOut">100%</span></b> <small>(0% = no protection, 100% = the full hedge, up to 200%)</small></p>
-        <p class="note" style="margin:0 0 8px"><b>This depends only on your opinion about the future.</b> The more you fear the move you protect against, the closer you go to 100%. If you think the other move is more likely, you go lower and keep more of its gain. Above 100% is over-hedging: you no longer just protect, you bet that the feared move will happen.</p>
-        <input type="range" id="ratio" min="0" max="200" step="1" value="100">
-        <div class="preview" id="preview"></div>
-        <details class="adv"><summary>Advanced: history window for the PCA (standard: full 1998-2026)</summary>
-          <p class="note">Which past months define the "typical" movements and the monthly risk. Leave it on the full period unless you want to test robustness.</p>
-          <select id="win"></select>
-          <span id="winCustom" style="display:none"> From <input type="month" id="winA" value="2008-01" min="1998-01" max="2026-11"> to <input type="month" id="winB" value="2021-12" min="1998-01" max="2026-11"></span>
-        </details>
-      
+</div></details>
     </div>
-    <div class="panel" style="margin-bottom:16px"><h2>How much to hedge: protection in one move vs gain given up in the other</h2><div id="legTrade" class="legend"></div><div class="chart" id="chTrade" style="max-width:760px"></div>
+    <div class="story" id="story2" style="display:none"></div>
+    <div class="panel hedgepick" style="margin:16px 0">
+      <h2>Your choice</h2>
+      <div class="cards compact" id="hedgeList"></div>
+      <p style="margin:16px 0 4px"><b>How much? <span id="ratioOut">100%</span></b> <span class="sub">your view on rates decides: the more you fear the first move, the closer to 100%</span></p>
+      <input type="range" id="ratio" min="0" max="200" step="1" value="100">
+      <div class="preview" id="preview"></div>
+      <div id="legTrade" class="legend" style="margin-top:14px"></div><div class="chart" id="chTrade" style="max-width:820px"></div>
       <div class="balance" id="balance" style="display:none"></div>
-      <p class="note" id="tradeNote"></p></div>
-    <div class="genrow"><button class="btn primary big" id="confirmHedge">Confirm this hedge → see the final results</button></div>
+      <p class="note" id="tradeNote"></p>
+      <details class="i"><summary>ⓘ More about the % and the history window</summary>
+        <p class="note"><b>This depends only on your opinion about the future.</b> 0% = no protection, 100% = the full hedge. Above 100% is over-hedging: you no longer just protect, you bet that the feared move will happen.</p>
+        <p class="note">History window: which past months define the 3 movements and the monthly risk. Leave it on the full period unless you test robustness.</p>
+        <select id="win"></select>
+          <span id="winCustom" style="display:none"> From <input type="month" id="winA" value="2008-01" min="1998-01" max="2026-11"> to <input type="month" id="winB" value="2021-12" min="1998-01" max="2026-11"></span>
+        
+      </details>
+    </div>
+    <div class="genrow"><button class="btn primary big" id="confirmHedge">Confirm this hedge →</button></div>
   </div>
   <div id="final" style="display:none">
     <div class="finhead"><h2 class="part" id="finTitle" style="border:0;padding-top:0;margin:6px 0"></h2></div>
@@ -490,6 +499,10 @@ const DESC = {
   B: "About 3 SNB hikes, 1-year +75 bp (shape of Aug to Dec 2022). Partly priced by markets for 2027.",
   "2022": "Real move of Dec 2021 to Jun 2022 (inflation shock).",
 };
+const HEDGE_SHORT = {
+  none: ["No hedge", "Keep the portfolio as it is"], dur10: ["Duration → 10y", "Classic: sell 1-5y, buy 10y"], dur30: ["Duration → 30y", "Classic: sell 1-5y, buy 30y"],
+  H1: ["H1 · level", "Sell 1-5y, buy 30y, same amount"], H2: ["H2 · level + slope", "Sell 1-5y, buy 30y, frees cash"], H3: ["H3 · all three", "Sell 1-5y, buy 10y + 30y"],
+};
 const HEDGE_DESC = {
   none: "Keep the portfolio as it is. Useful as the starting point.",
   dur10: "The classic method: sell 1-5y bonds and buy 10-year bonds until the total rate sensitivity of bonds and promises match.",
@@ -596,10 +609,9 @@ function renderWizard() {
   };
   const card = (group, k, sel, sev) => {
     const [sv, sc] = sev ? sev(k) : ["", ""];
-    return `<label class="card ${sel === k ? "on" : ""}"><input type="radio" name="${group}" value="${k}" ${sel === k ? "checked" : ""}><div style="flex:1">
+    return `<label class="card ${sel === k ? "on" : ""}" title="${esc(DESC[k])} 2y ${fmt(SC[k].dy[1], 0)}, 10y ${fmt(SC[k].dy[9], 0)}, 30y ${fmt(SC[k].dy[11], 0)} bp."><input type="radio" name="${group}" value="${k}" ${sel === k ? "checked" : ""}><div style="flex:1">
       <div class="top"><span class="ttl">${NAME[k]}${sv ? `<span class="sev ${sc}">${sv}</span>` : ""}</span><span class="res">${ex ? chf(ex[k]) : ""}</span></div>
-      <div class="d">Shape: <b>${SHAPE[k]}</b> · 2y ${fmt(SC[k].dy[1], 0)}, 10y ${fmt(SC[k].dy[9], 0)}, 30y ${fmt(SC[k].dy[11], 0)} bp</div>${miniMove(SC[k].dy)}
-      <div class="d">${DESC[k]} <span class="tag ${SC[k].kind === "observed" ? "obs" : "hyp"}">${SC[k].kind}</span></div></div></label>`;
+      <div class="d">${SHAPE[k]} <span class="tag ${SC[k].kind === "observed" ? "obs" : "hyp"}">${SC[k].kind}</span></div>${miniMove(SC[k].dy)}</div></label>`;
   };
   if (st.dir && stepOpen === 2) {
     const keys = DIRS[st.dir];
@@ -607,7 +619,7 @@ function renderWizard() {
     $("scList").innerHTML = (allGain ? `<div class="warnbox" style="grid-column:1/-1"><b>Note:</b> for this portfolio, every move in this direction is a <b>gain</b>. The danger is the other direction: go back to step 2 and choose "${st.dir === "rise" ? "Rates fall" : "Rates rise"}" if you want to protect the surplus.</div>` : "") + keys.map((k) => card("sc", k, st.main, sevOf(keys))).join("") +
       `<label class="card custom ${st.main === "custom" ? "on" : ""}"><input type="radio" name="sc" value="custom" ${st.main === "custom" ? "checked" : ""}><div style="flex:1">
         <div class="top"><span class="ttl">Custom move</span><span class="res" id="customRes">${ex ? chf(ex.custom) : ""}</span></div>
-        <div class="d">The same move at every maturity. Type its size in basis points (100 bp = 1 percentage point; negative = rates fall).</div>
+        <div class="d">Same move at every maturity, in bp (100 bp = 1 point; negative = fall).</div>
         <div class="cin"><input type="number" id="customBp" step="5" value="${st.custom}"> bp at every maturity</div>
         <div class="d"><span class="tag hyp">hypothetical</span></div></div></label>`;
   }
@@ -904,10 +916,10 @@ function render(inp, s) {
 
   // ---- tab 1 ----
   $("tiles1").innerHTML = `
-    <div class="tile"><div class="k">Surplus today <span class="tag hyp">hypothetical</span></div><div class="v">${chf(M.surplus0, false)}</div><div class="s">What the bonds are worth today (${chf(E.sum(inp.A), false)}) minus what the promises are worth today (${chf(E.sum(inp.L), false)}), both discounted at today's SNB curve, like a net present value. It is what would remain after paying all the promises.</div></div>
-    <div class="tile hl"><div class="k">If rates move like "${esc(nmMain)}" ${tagOf(inp.main)}</div><div class="v">${chf(uMain.exact)}</div><div class="s">${pct(uMain.exact)} of the surplus, no hedge. Duration-only would say ${chf(uMain.durationOnly)}.</div></div>
-    <div class="tile hl"><div class="k">If rates move like "${esc(nmAlt)}" ${tagOf(inp.alt)}</div><div class="v">${chf(uAlt.exact)}</div><div class="s">${pct(uAlt.exact)} of the surplus, no hedge. Duration-only would say ${chf(uAlt.durationOnly)}.</div></div>
-    <div class="tile"><div class="k">Monthly risk <span class="tag calc">calculated</span></div><div class="v">${chf(U.risk, false)}</div><div class="s">In a typical month the surplus moves up or down by about this much (1 standard deviation), no hedge. Duration-only view: ${chf(M.riskDur(U.g), false)}.</div></div>`;
+    <div class="tile"><div class="k">Surplus today <span class="tag hyp">hypothetical</span></div><div class="v">${chf(M.surplus0, false)}</div><div class="s" title="What the bonds are worth today minus what the promises are worth today, both at today\'s SNB curve (like a net present value).">Bonds ${chf(E.sum(inp.A), false)} − promises ${chf(E.sum(inp.L), false)} ⓘ</div></div>
+    <div class="tile hl"><div class="k">If rates move like "${esc(nmMain)}" ${tagOf(inp.main)}</div><div class="v">${chf(uMain.exact)}</div><div class="s">${pct(uMain.exact)} of the surplus, no hedge</div></div>
+    <div class="tile hl"><div class="k">If rates move like "${esc(nmAlt)}" ${tagOf(inp.alt)}</div><div class="v">${chf(uAlt.exact)}</div><div class="s">${pct(uAlt.exact)} of the surplus, no hedge</div></div>
+    <div class="tile"><div class="k">Monthly risk <span class="tag calc">calculated</span></div><div class="v">${chf(U.risk, false)}</div><div class="s" title="In a typical month the surplus moves up or down by about this much (1 standard deviation).">Typical monthly swing, no hedge ⓘ</div></div>`;
 
   legend("legCurve", [["Today (30 Nov 2026)", COLORS.ink, 1], [nmMain, COLORS.s1, 1], [nmAlt, COLORS.s2, 1]]);
   lineChart("chCurve", { x: E.T, xLabels: E.MAT_LABEL.map((m, i) => ([0, 1, 4, 9, 10, 11].includes(i) ? m : "")), xTitle: "Maturity (years)", yLabel: "Spot rate (%)",
@@ -937,7 +949,7 @@ function render(inp, s) {
 
   // ---- tab 2: hedge choice ----
   const sst = s.st;
-  $("hedgeList").innerHTML = Object.entries(E.HEDGES).map(([k, h]) => `<label class="card ${sst.hedge === k ? "on" : ""}"><input type="radio" name="hedge" value="${k}" ${sst.hedge === k ? "checked" : ""}><div style="flex:1"><div class="ttl">${h.label}</div><div class="d">${HEDGE_DESC[k]}</div></div></label>`).join("");
+  $("hedgeList").innerHTML = Object.entries(E.HEDGES).map(([k, h]) => `<label class="card ${sst.hedge === k ? "on" : ""}" title="${esc(h.label)}"><input type="radio" name="hedge" value="${k}" ${sst.hedge === k ? "checked" : ""}><div style="flex:1"><div class="ttl">${HEDGE_SHORT[k][0]}</div><div class="d">${HEDGE_SHORT[k][1]}</div></div></label>`).join("");
   $("ratio").value = sst.ratio; $("ratioOut").textContent = sst.ratio + "%";
   $("win").value = sst.win; $("winCustom").style.display = sst.win === "custom" ? "" : "none";
   const HC = Object.entries(E.HEDGES).map(([k, h]) => {
@@ -965,9 +977,9 @@ function render(inp, s) {
     why = ok.length ? `It removes ${fmtU(100 * (1 - L(sug) / loss0), 0)}% of the loss in "${esc(nmL)}" (${chf(loss0)} → ${chf(L(sug))}) with the least trading (${chf(sug.trd, false)}). In the other move, your result becomes ${chf(O(sug))} instead of ${chf(O(HC[0]))}.`
       : `No hedge removes 80% of the loss; this one protects best: ${chf(loss0)} → ${chf(L(sug))}.`;
   }
-  $("suggest").innerHTML = pre + `<div class="k">Suggested hedge${sug ? `: <b>${esc(sug.nm)}</b>` : ": none"}</div><div>${why}</div>
-    <div class="s">Rule used: among the hedges that remove at least 80% of the loss in the move you protect against, the one that trades the fewest bonds. How much of it to do (the slider below) depends on your view on rates, so the tool does not choose it for you.</div>
-    ${sug && sug.k !== sst.hedge ? `<button class="btn primary" id="useSug" data-h="${sug.k}">Use this hedge</button>` : sug ? `<div class="s"><b>✓ This is your current hedge.</b></div>` : ""}`;
+  $("suggest").innerHTML = pre + `<div class="sugline"><span>★ Suggested: <b>${sug ? HEDGE_SHORT[sug.k][0] : "no hedge"}</b>${sug ? ` · loss in "${esc(nmL)}" ${chf(loss0)} → ${chf(L(sug))}, ${chf(sug.trd, false)} traded` : ""}</span>
+    ${sug && sug.k !== sst.hedge ? `<button class="btn primary" id="useSug" data-h="${sug.k}">Use it</button>` : sug ? `<b>✓ selected</b>` : ""}</div>
+    <details class="i" style="margin:-4px 0 8px"><summary>ⓘ Why this one</summary><p class="note">${why} Rule: among the hedges that remove at least 80% of the loss in the move you protect against, the one that trades the fewest bonds. The % is your choice: it depends on your view on rates.</p></details>`;
   if ($("useSug")) $("useSug").addEventListener("click", (ev) => { cur().hedge = ev.target.dataset.h; rerender(); });
 
   // ---- tab 2 ----
@@ -996,7 +1008,7 @@ function render(inp, s) {
   } else $("balance").innerHTML = `<b>No balanced ratio between 0% and 200%</b> for ${esc(hName)}: the two lines do not cross in this range.`;
   if ($("useBal")) $("useBal").addEventListener("click", (ev) => { cur().ratio = Number(ev.target.dataset.r); rerender(); });
   $("tradeNote").textContent = (inp.hedge === "none" ? "No hedge chosen: the lines show H1 for reference. " : "") +
-    "Dashed line = your hedge ratio. More hedging cuts the loss in one move and gives up gain in the other: the insurer picks the ratio that matches its view on rates. Hover the chart for exact amounts.";
+    "Dashed line = your %. Hover for exact amounts.";
   const tr = Object.entries(M.applied);
   table("tblTrades", ["Trade", "Amount (present value)", "What it means"], tr.length ? tr.map(([k, x]) => [k, { v: chf(x), c: cls(x) },
     k.startsWith("switch") ? (x >= 0 ? `sell ${chf(x / 5, false)} of each 1-5y bond, buy ${chf(x, false)} at ${k.slice(7)}` : `sell ${chf(-x, false)} at ${k.slice(7)}, buy ${chf(-x / 5, false)} of each 1-5y bond`)
