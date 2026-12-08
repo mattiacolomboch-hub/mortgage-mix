@@ -351,7 +351,7 @@ table.opt td.pos { color: #157a32; } table.opt td.neg { color: #c62828; }
         <p class="note">H1, H2, H3 solve the square linear system V<sub>k</sub>ᵀU·n = −V<sub>k</sub>ᵀg for the first k movements (1×1, 2×2, 3×3). Duration-matching only sets the total DV01 gap to zero, so it does not say which maturity to use.</p></details></div>
     </div>
     <div class="panel" style="margin-top:16px"><h2>All moves at a glance, with your hedge <span class="tag calc">Calculated</span></h2><div id="tblAll"></div>
-      <p class="note">Exact change in surplus for every move in the menu, without and with your hedge.</p></div>
+      <p class="note">Exact change in surplus for every move in the menu, without and with your hedge.</p><p class="note" id="readAll"></p></div>
     <h2 class="part">Good to know <span class="sub">why the numbers look like this; not needed for the decision</span></h2>
     <details class="gk"><summary>Why duration alone gets it wrong, and how the curve moves</summary>
     <div class="story" id="story1"></div>
@@ -1841,6 +1841,19 @@ function render(inp, s) {
       const u = U.impact(SC[k].dy).exact, h = H.impact(SC[k].dy).exact;
       return [NAME[k], SC[k].kind, { v: chf(u), c: cls(u) }, { v: hedgeOn ? chf(h) : "–", c: hedgeOn ? cls(h) : "" }];
     }));
+  {
+    const vb = (x) => (x < 0 ? "falls by " : "rises by ") + chf(Math.abs(x)).replace("+", "");
+    const rows = allKeys.map((k) => ({ k, u: U.impact(SC[k].dy).exact, h: H.impact(SC[k].dy).exact }));
+    const lo = rows.find((r) => r.u < 0), hi = rows.find((r) => r.u > 0);
+    let t = "<b>How to read this table:</b> each line is one sentence. ";
+    if (!hedgeOn) t += lo ? `If "${esc(NAME[lo.k])}" happens, your surplus ${vb(lo.u)} without a hedge. Choose a hedge in step 5 to fill the last column.` : "";
+    else {
+      if (lo) t += `If "${esc(NAME[lo.k])}" happens, your surplus ${vb(lo.u)} without a hedge, ${lo.h < 0 ? "but only " : "but instead "}${vb(lo.h)} with your hedge. `;
+      if (hi) t += `It works both ways: if "${esc(NAME[hi.k])}" happens, your surplus ${vb(hi.u)} without a hedge, ${hi.h > 0 ? "but only " : "but instead "}${vb(hi.h)} with it. `;
+      t += "So hedging removes risk, but it also removes gains.";
+    }
+    $("readAll").innerHTML = t;
+  }
 
   // ---- tab 2: hedge choice ----
   const sst = s.st;
