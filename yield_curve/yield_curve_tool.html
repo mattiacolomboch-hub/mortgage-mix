@@ -1954,7 +1954,8 @@ function render(inp, s) {
     fb(nmAlt, uAlt.exact, `<div class="durl">Duration alone would say <b>${chf(uAlt.durationOnly)}</b> · ${durErr(uAlt)}</div>`) + lastTile("tiles1");
   $("fin2Title").innerHTML = inp.hedge === "none" || !inp.ratio ? `2 · How to protect? <span class="sub">you chose no hedge</span>`
     : `2 · How to protect? ${HEDGE_SHORT[inp.hedge][0]}, at ${ratioTxt} <span class="sub">bonds traded: ${chf(traded, false)}</span>`;
-  $("fin2").innerHTML = fb(nmMain, rMain.exact) + fb(nmAlt, rAlt.exact) + lastTile("tilesH");
+  const dl = (r) => `<div class="durl">Duration alone would say <b>${chf(r.durationOnly)}</b> · ${durErr(r)}</div>`;
+  $("fin2").innerHTML = hedgeOn ? fb(nmMain, rMain.exact, dl(rMain)) + fb(nmAlt, rAlt.exact, dl(rAlt)) + lastTile("tilesH") : fb(nmMain, rMain.exact) + fb(nmAlt, rAlt.exact) + lastTile("tilesH");
   {
     const ln = [`Yield-curve risk X-ray: ${s.name}`, "",
       `Surplus today: ${chf(S0, false)} (bonds ${chf(E.sum(inp.A), false)} - promises ${chf(E.sum(inp.L), false)})`, "",
