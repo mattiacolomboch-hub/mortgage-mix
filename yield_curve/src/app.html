@@ -181,6 +181,8 @@ span.neg, .tile .v.neg { color: var(--bad); } span.pos, .tile .v.pos { color: va
 
 .blk { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin: 14px 0; }
 .blk > h2 { margin: 0 0 12px; font-size: 19px; } .blk > h2 .sub { font-weight: 400; color: var(--text-secondary); font-size: 14px; margin-left: 6px; }
+.actbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 18px 0 6px; padding: 14px 18px; border: 1px dashed var(--border); border-radius: 12px; background: var(--surface-1); }
+@media print { header, .scbar, .stepnav, .actbar, #decide, #wizard, details.gk, h2.part:not(#finTitle) { display: none !important; } .blk { break-inside: avoid; } }
 .sugblk { border: 2px solid var(--s2); background: #fff8f3; }
 .bub { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .bub .tile { background: #fff; } .bub .tile .k { font-size: 14px; color: var(--text-secondary); } .bub .tile .v { font-size: 21px; } .bub .tile .s { font-size: 13px; color: var(--text-secondary); }
@@ -351,15 +353,26 @@ table.opt td.pos { color: #157a32; } table.opt td.neg { color: #c62828; }
     <div class="blk sugblk">
       <h2 id="fin2Title"></h2>
       <div class="bub" id="fin2"></div>
-      <h3 style="margin:18px 0 8px;font-size:17px">The trades <span class="tag hyp">Hypothetical</span></h3>
+    </div>
+    <div class="blk">
+      <h2>3 · The trades you need to make <span class="tag hyp">Hypothetical</span></h2>
       <div id="tblTrades"></div>
       <details class="i"><summary>ⓘ Technical: exposure to each movement after the hedge</summary><div id="tblExpo"></div>
         <p class="note">H1, H2, H3 solve the square linear system V<sub>k</sub>ᵀU·n = −V<sub>k</sub>ᵀg for the first k movements (1×1, 2×2, 3×3). Duration-matching only sets the total DV01 gap to zero, so it does not say which maturity to use.</p></details>
     </div>
     <div class="blk">
-      <h2>3 · All moves at a glance (CHF) <span class="sub">change in surplus, without and with your hedge</span></h2>
+      <h2>4 · All moves at a glance (CHF) <span class="sub">change in surplus, without and with your hedge</span></h2>
       <div id="tblAll"></div>
       <p class="note" id="readAll"></p>
+    </div>
+    <div class="actbar">
+      <b>Done. What next?</b>
+      <button class="btn" data-act="pdf">⤓ Save as PDF</button>
+      <button class="btn" data-act="copy">⧉ Copy summary</button>
+      <button class="btn" data-act="mail">✉ Send by email</button>
+      <button class="btn primary" data-act="new">+ New analysis</button>
+      <span class="note" id="actMsg" style="margin:0"></span>
+      <textarea id="sumTxt" hidden></textarea>
     </div>
     <h2 class="part">Further analysis of this result <span class="sub">depends on the moves you chose; not needed for the decision</span></h2>
     <details class="gk"><summary>Why duration alone gets it wrong, and how the curve moves</summary>
@@ -914,6 +927,14 @@ function updateNav() {
   document.querySelectorAll("#stepnav button[data-go]").forEach((b) => b.classList.toggle("cur", b.dataset.go === curView));
   document.querySelector('#stepnav button[data-go="final"]').disabled = !s.snap;
 }
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest("#final [data-act]"); if (!b) return;
+  const txt = $("sumTxt").textContent, msg = (t) => { $("actMsg").textContent = t; setTimeout(() => { if ($("actMsg")) $("actMsg").textContent = ""; }, 3000); };
+  if (b.dataset.act === "pdf") window.print();
+  else if (b.dataset.act === "copy") navigator.clipboard.writeText(txt).then(() => msg("Summary copied."), () => msg("Copy not allowed by the browser."));
+  else if (b.dataset.act === "mail") location.href = "mailto:?subject=" + encodeURIComponent(txt.split("\n")[0]) + "&body=" + encodeURIComponent(txt);
+  else if (b.dataset.act === "new") { $("newSc").click(); window.scrollTo(0, 0); }
+});
 function applySnap() { const s = saved[active]; s.snap = clone(s.st); renderAll(); showView(true); }
 $("hedgeCmp").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-h]"); if (!b) return; cur().hedge = b.dataset.h; cur().ratio = 100; rerender(); });
 $("b2Title").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-h]"); if (!b) return; cur().hedge = b.dataset.h; cur().ratio = 100; rerender(); });
@@ -1136,8 +1157,8 @@ function render(inp, s) {
   const bub = (k, v, sub, c = "") => `<div class="tile"><div class="k">${k}</div><div class="v ${c}">${v}</div><div class="s">${sub}</div></div>`;
   $("tiles1").innerHTML =
     bub("Surplus today", chf(S0, false), `<span title="What the bonds are worth today minus what the promises are worth today, at today's SNB curve (like a net present value).">Bonds ${chf(E.sum(inp.A), false)} − promises ${chf(E.sum(inp.L), false)} ⓘ</span>`) +
-    bub(`If "${esc(nmMain)}" ${tagOf(inp.main)}`, chf(S0 + uMain.exact, false), `<span class="${cls(uMain.exact)}">${chf(uMain.exact)}</span> (${pct(uMain.exact)})<div class="durl">Duration alone would say <b>${chf(uMain.durationOnly)}</b> · ${durErr(uMain)}</div>`, cls(uMain.exact)) +
-    bub(`If "${esc(nmAlt)}" ${tagOf(inp.alt)}`, chf(S0 + uAlt.exact, false), `<span class="${cls(uAlt.exact)}">${chf(uAlt.exact)}</span> (${pct(uAlt.exact)})<div class="durl">Duration alone would say <b>${chf(uAlt.durationOnly)}</b> · ${durErr(uAlt)}</div>`, cls(uAlt.exact)) +
+    bub(`If "${esc(nmMain)}" happens`, chf(S0 + uMain.exact, false), `<span class="${cls(uMain.exact)}">${chf(uMain.exact)}</span> (${pct(uMain.exact)})<div class="durl">Duration alone would say <b>${chf(uMain.durationOnly)}</b> · ${durErr(uMain)}</div>`, cls(uMain.exact)) +
+    bub(`If "${esc(nmAlt)}" happens`, chf(S0 + uAlt.exact, false), `<span class="${cls(uAlt.exact)}">${chf(uAlt.exact)}</span> (${pct(uAlt.exact)})<div class="durl">Duration alone would say <b>${chf(uAlt.durationOnly)}</b> · ${durErr(uAlt)}</div>`, cls(uAlt.exact)) +
     bub(`Typical monthly move <span class="tag calc">calculated</span>`, pm(U.risk), `<span title="±1 standard deviation of the surplus over one month, √(gᵀΣg), from the history window. About 2 months out of 3 stay inside this range. The worst 1 month in 20 replays every past monthly move (1998-2026) on your portfolio today, with exact repricing.">About 2 months out of 3 stay inside this range. Worst 1 month in 20 since 1998: ${chf(wU)} ⓘ</span>`);
   const whyRow = (lab, f) => `<tr><td>${lab}</td><td>${f(null)}</td><td>${f(uMain)}</td><td>${f(uAlt)}</td></tr>`;
   const sideA = (u) => (u ? u.bondsAloneExact : 0), sideL = (u) => (u ? u.bondsAloneExact - u.exact : 0);
@@ -1175,7 +1196,7 @@ function render(inp, s) {
     const rowsA = keys.map((k, i) => {
       const sc = scOf(k), u = U.impact(sc.dy).exact, h = H.impact(sc.dy).exact;
       const lab = i === 0 ? ' <span class="selpill">the move you protect against</span>' : i === 1 ? ' <span class="selpill" style="opacity:.7">the other direction</span>' : "";
-      return `<tr${i < 2 ? ' class="cur"' : ""}><td style="text-align:left">${esc(nmOf(k))} ${tagOf(sc)}${lab}</td>${c2(u)}${hedgeOn ? c2(h) : "<td>–</td>"}</tr>`;
+      return `<tr${i < 2 ? ' class="cur"' : ""}><td style="text-align:left">If "${esc(nmOf(k))}" happens${lab}</td>${c2(u)}${hedgeOn ? c2(h) : "<td>–</td>"}</tr>`;
     }).join("");
     $("tblAll").innerHTML = `<div class="tw"><table class="opt"><thead><tr><th style="text-align:left">Move</th><th>Without a hedge</th><th>${hedgeOn ? `With your hedge (${HEDGE_SHORT[inp.hedge][0]} at ${ratioTxt})` : "With your hedge (none chosen)"}</th></tr></thead><tbody>${rowsA}
       <tr><td style="text-align:left">Typical monthly move <span class="tag calc">calculated</span></td><td><b>${pm(U.risk)}</b></td><td>${hedgeOn ? `<b>${pm(H.risk)}</b>` : "–"}</td></tr></tbody></table></div>`;
@@ -1221,8 +1242,8 @@ function render(inp, s) {
   const chg = (r, u) => `<span class="${cls(r)}">${chf(r)}</span> · without hedge ${chf(u)}`;
   $("tilesH").innerHTML =
     bub("Surplus today", chf(S0, false), "unchanged: the trades swap bonds at today's prices") +
-    bub(`If "${esc(nmMain)}"`, chf(S0 + rMain.exact, false), chg(rMain.exact, uMain.exact), cls(rMain.exact)) +
-    bub(`If "${esc(nmAlt)}"`, chf(S0 + rAlt.exact, false), chg(rAlt.exact, uAlt.exact), cls(rAlt.exact)) +
+    bub(`If "${esc(nmMain)}" happens`, chf(S0 + rMain.exact, false), chg(rMain.exact, uMain.exact), cls(rMain.exact)) +
+    bub(`If "${esc(nmAlt)}" happens`, chf(S0 + rAlt.exact, false), chg(rAlt.exact, uAlt.exact), cls(rAlt.exact)) +
     bub("Typical monthly move", pm(H.risk), `without hedge ${pm(U.risk)} · worst 1 month in 20: ${chf(wH)} (without hedge ${chf(wU)})`);
   document.querySelector(".sizeRow").style.display = hk === "none" ? "none" : "";
   $("sizeLbl").textContent = `Hedge size: ${rp}% · ${rp === 0 ? "no protection" : rp < 100 ? "partial protection" : rp === 100 ? "full protection" : "over-hedged (a bet the other way)"}`;
@@ -1237,6 +1258,22 @@ function render(inp, s) {
   $("fin2Title").innerHTML = inp.hedge === "none" || !inp.ratio ? `2 · How to protect? <span class="sub">you chose no hedge</span>`
     : `2 · How to protect? ${HEDGE_SHORT[inp.hedge][0]}, at ${ratioTxt} <span class="sub">bonds traded: ${chf(traded, false)}</span>`;
   $("fin2").innerHTML = $("tilesH").innerHTML;
+  {
+    const ln = [`Yield-curve risk X-ray: ${s.name}`, "",
+      `Surplus today: ${chf(S0, false)} (bonds ${chf(E.sum(inp.A), false)} - promises ${chf(E.sum(inp.L), false)})`, "",
+      "Without a hedge:",
+      `  If "${nmMain}" happens: ${chf(uMain.exact)} (${pct(uMain.exact)})`,
+      `  If "${nmAlt}" happens: ${chf(uAlt.exact)} (${pct(uAlt.exact)})`,
+      `  Typical monthly move: ${pm(U.risk)}`, ""];
+    if (hedgeOn) {
+      const tt = Object.entries(M.applied).map(([k, x]) => tradeTxt(k, x)).join("; ");
+      ln.push(`How to protect: ${HEDGE_SHORT[inp.hedge][0]}, at ${ratioTxt}`,
+        `  If "${nmMain}" happens: ${chf(rMain.exact)} (${pct(rMain.exact)})`,
+        `  If "${nmAlt}" happens: ${chf(rAlt.exact)} (${pct(rAlt.exact)})`,
+        `  Typical monthly move: ${pm(H.risk)}`, "", `Trades: ${tt}.`);
+    } else ln.push("No hedge chosen.");
+    $("sumTxt").textContent = ln.join("\n").replace(/\u00a0/g, " ");
+  }
   const MT = inp.hedge === "none" ? E.buildModel(D, { ...inp, hedge: "H1" }) : M;
   const to = MT.tradeoff(inp.main.dy, inp.alt.dy);
   legend("legTrade", [[`${nmMain} (exact)`, COLORS.s1, 1], [`${nmAlt} (exact)`, COLORS.s2, 1]]);
