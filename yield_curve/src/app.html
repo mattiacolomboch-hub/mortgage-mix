@@ -103,6 +103,7 @@ h2.part .sub { font-size: 14px; font-weight: 400; color: var(--text-secondary); 
 .suggest .k { font-size: 18px; margin-bottom: 4px; } .suggest .s { font-size: 13px; color: var(--text-secondary); margin-top: 6px; } .suggest .btn { margin-top: 10px; }
 .stepper { display: flex; gap: 8px; margin: 4px 0 8px; flex-wrap: wrap; } .stepper span { padding: 6px 12px; border-radius: 20px; background: #e6e9ee; color: #5f6670; font-size: 14px; font-weight: 600; }
 .stepper span.done { background: #e3f2e5; color: #1a7f37; } .stepper span.cur { background: var(--s2); color: #fff; }
+#finTitle { display: none; } @media print { #finTitle { display: block; } }
 .finhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .preview { margin-top: 12px; padding: 10px 14px; background: #f1f3f6; border-radius: 8px; font-size: 15px; }
 details.gk { background: #fff; border: 1px solid var(--border); border-radius: 12px; margin: 10px 0; padding: 0 16px; }
@@ -110,7 +111,9 @@ details.gk > summary { cursor: pointer; padding: 14px 0; font-weight: 700; font-
 details.gk[open] { padding-bottom: 14px; } details.gk .sub { font-weight: 400; color: var(--text-secondary); font-size: 14px; }
 #progress .later { opacity: .45; }
 .warnbox { background: #fff4e5; border-left: 4px solid #d68a00; padding: 10px 12px; border-radius: 6px; margin-bottom: 10px; }
-.stepnav { position: sticky; top: 0; z-index: 20; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: var(--surface-0); padding: 10px 0; margin-bottom: 6px; border-bottom: 1px solid var(--border); }
+.stepnav { position: sticky; top: 0; z-index: 20; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px 20px 4px; margin-bottom: 10px; }
+.snrow { display: flex; align-items: center; gap: 12px; } .snrow h2 { margin: 0 0 8px; font-size: 22px; }
+#progress2 > div { cursor: pointer; } #progress2 > div.later { cursor: default; opacity: .45; }
 .stepnav button { border: 1px solid var(--border); background: #fff; border-radius: 20px; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 600; color: #5f6670; cursor: pointer; }
 .stepnav button.cur { background: var(--s2); border-color: var(--s2); color: #fff; }
 .stepnav button:disabled { opacity: .4; cursor: default; }
@@ -304,13 +307,11 @@ table.opt td.pos { color: #157a32; } table.opt td.neg { color: #c62828; }
 
   <div id="results" style="display:none">
   <div class="stepnav" id="stepnav">
-    <button data-go="edit" title="Change the answers of steps 1-4">✓ Steps 1-4 · Scenario ⚙︎</button>
-    <button data-go="decide">5 · Choose your hedge</button>
-    <button data-go="final">6 · Final results</button>
-    <button class="apply" id="applyCh" disabled>Apply changes</button>
+    <div class="snrow"><h2 id="navTitle"></h2><button class="apply" id="applyCh" disabled>Apply changes</button></div>
+    <div class="progress" id="progress2"></div>
   </div>
   <div id="decide">
-    <h2 class="part" style="border:0;padding-top:0;margin-top:6px">Step 5 · Choose your hedge</h2>
+    
     <div id="warn1"></div>
     <div class="blk">
       <h2>1 · Situation without a hedge <span class="sub">if you leave everything as it is</span></h2>
@@ -947,8 +948,11 @@ function renderAll() {
 }
 function updateNav() {
   const s = saved[active];
-  document.querySelectorAll("#stepnav button[data-go]").forEach((b) => b.classList.toggle("cur", b.dataset.go === curView));
-  document.querySelector('#stepnav button[data-go="final"]').disabled = !s.snap;
+  $("navTitle").textContent = s.name;
+  const names = ["Portfolio", "Direction", "Move to protect against", "Other direction"];
+  $("progress2").innerHTML = names.map((n, i) => `<div class="done" data-go="edit" title="Change the answers of steps 1-4"><div class="bar"></div><div class="t">${i + 1}. ${n}</div></div>`).join("") +
+    `<div class="${curView === "decide" ? "cur" : s.snap ? "done" : ""}" data-go="decide"><div class="bar"></div><div class="t">5. Choose hedge</div></div>` +
+    `<div class="${curView === "final" ? "cur" : s.snap ? "done" : "later"}" data-go="final"><div class="bar"></div><div class="t">6. Final results</div></div>`;
 }
 document.addEventListener("click", (ev) => {
   const b = ev.target.closest("#final [data-act]"); if (!b) return;
@@ -1104,7 +1108,7 @@ function showView(fin) { curView = fin ? "final" : "decide"; $("decide").style.d
 $("confirmHedge").addEventListener("click", applySnap);
 $("applyCh").addEventListener("click", applySnap);
 $("stepnav").addEventListener("click", (ev) => {
-  const b = ev.target.closest("button[data-go]"); if (!b || b.disabled) return;
+  const b = ev.target.closest("[data-go]"); if (!b || b.classList.contains("later")) return;
   if (b.dataset.go === "edit") openWizard(clone(cur()), active);
   else showView(b.dataset.go === "final");
 });
