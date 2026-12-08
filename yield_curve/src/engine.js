@@ -287,6 +287,8 @@ function validate(D, { assets, liabs, shock, window, ratio } = {}) {
     else if (v.some((x) => x < 0)) msgs.push(`ERROR ${nm}: negative amount (short positions not allowed)`);
     else if (sum(v) === 0) msgs.push(`ERROR ${nm}: all amounts are zero`);
   }
+  if (assets !== undefined && liabs !== undefined && !msgs.length && sum(assets) - sum(liabs) <= 0)
+    msgs.push("ERROR surplus: the bonds must be worth more than the promises (surplus today ≤ 0), otherwise changes in % of the surplus are meaningless");
   if (shock !== undefined) {
     if (shock.some((x) => Number.isNaN(x))) msgs.push("ERROR shock: missing or non-numeric value");
     else {
@@ -298,7 +300,8 @@ function validate(D, { assets, liabs, shock, window, ratio } = {}) {
   }
   if (window !== undefined) {
     const n = windowChanges(D, window.a, window.b).length;
-    if (n <= 12) msgs.push(`ERROR window: ${n} months ≤ 12 maturities, covariance matrix singular`);
+    if (window.a > window.b) msgs.push("ERROR window: the start month is after the end month");
+    else if (n <= 12) msgs.push(`ERROR window: ${n} months ≤ 12 maturities, covariance matrix singular`);
     else if (n < 36) msgs.push(`WARNING window: only ${n} months, patterns unstable`);
   }
   if (ratio !== undefined && !(ratio >= 0 && ratio <= 2)) msgs.push("ERROR hedge ratio: must be between 0% and 200%");
@@ -319,6 +322,8 @@ function inputCheckCases(D) {
     ["History window of 10 months", { window: { a: "2025-01", b: "2025-10" } }, "ERROR"],
     ["History window of 24 months", { window: { a: "2024-12", b: "2026-11" } }, "WARNING"],
     ["Hedge ratio 300%", { ratio: 3 }, "ERROR"],
+    ["Promises worth more than bonds (surplus ≤ 0) [web tool]", { assets: A, liabs: L.map((x) => x * 1.2) }, "ERROR"],
+    ["History window starting after it ends [web tool]", { window: { a: "2021-12", b: "2008-01" } }, "ERROR"],
   ].map(([name, kw, expect]) => {
     const out = validate(D, kw);
     return { name, out, expect, pass: out[0].startsWith(expect) };
