@@ -206,7 +206,8 @@ table.opt td.pos { color: #157a32; } table.opt td.neg { color: #c62828; }
 .sw { border: 1px solid #c8cdd4; border-radius: 6px; padding: 4px 10px; font-size: 13px; background: #fff; font-weight: 600; cursor: pointer; }
 .sw:hover { border-color: var(--s2); }
 @media (max-width: 900px) { .bub { grid-template-columns: repeat(2, 1fr); } .sizeIn { grid-template-columns: 1fr; } }
-.durl { margin-top: 8px; padding-top: 7px; border-top: 1px dashed #d5d9de; font-size: 13px; color: var(--text-secondary); }
+.durl { margin-top: 8px; padding: 5px 8px; border-radius: 6px; background: #eaf3fd; font-size: 13px; color: #1a5fae; }
+.durl b { color: #1a5fae; }
 .cchip { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 .tile { min-width: 0; overflow-wrap: anywhere; }
 .winmsg:empty { display: none; } .winmsg { margin-top: 8px; }
@@ -1949,8 +1950,8 @@ function render(inp, s) {
   $("fin0").innerHTML = `<div class="s0"><span class="s0v">${chf(S0, false)}</span><span class="s0s">what the bonds are worth (${chf(E.sum(inp.A), false)}) minus what the promises are worth (${chf(E.sum(inp.L), false)})</span></div>`;
   const lastTile = (id) => { const d = document.createElement("div"); d.innerHTML = $(id).innerHTML; return d.lastElementChild.outerHTML; };
   const fb = (nm, v, extra = "") => `<div class="tile"><div class="k">If "${esc(nm)}" happens</div><div class="v ${cls(v)}"><span class="from">${chf(S0, false)} → </span>${chf(S0 + v, false)} <span class="pc">(${pct(v)})</span></div>${extra ? `<div class="s">${extra}</div>` : ""}</div>`;
-  $("fin1").innerHTML = fb(nmMain, uMain.exact, `<div class="durl" style="border:0;margin:0;padding:0">Duration alone would say <b>${chf(uMain.durationOnly)}</b> · ${durErr(uMain)}</div>`) +
-    fb(nmAlt, uAlt.exact, `<div class="durl" style="border:0;margin:0;padding:0">Duration alone would say <b>${chf(uAlt.durationOnly)}</b> · ${durErr(uAlt)}</div>`) + lastTile("tiles1");
+  $("fin1").innerHTML = fb(nmMain, uMain.exact, `<div class="durl">Duration alone would say <b>${chf(uMain.durationOnly)}</b> · ${durErr(uMain)}</div>`) +
+    fb(nmAlt, uAlt.exact, `<div class="durl">Duration alone would say <b>${chf(uAlt.durationOnly)}</b> · ${durErr(uAlt)}</div>`) + lastTile("tiles1");
   $("fin2Title").innerHTML = inp.hedge === "none" || !inp.ratio ? `2 · How to protect? <span class="sub">you chose no hedge</span>`
     : `2 · How to protect? ${HEDGE_SHORT[inp.hedge][0]}, at ${ratioTxt} <span class="sub">bonds traded: ${chf(traded, false)}</span>`;
   $("fin2").innerHTML = fb(nmMain, rMain.exact) + fb(nmAlt, rAlt.exact) + lastTile("tilesH");
