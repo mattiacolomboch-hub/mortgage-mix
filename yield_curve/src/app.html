@@ -183,6 +183,9 @@ span.neg, .tile .v.neg { color: var(--bad); } span.pos, .tile .v.pos { color: va
 .blk > h2 { margin: 0 0 12px; font-size: 19px; } .blk > h2 .sub { font-weight: 400; color: var(--text-secondary); font-size: 14px; margin-left: 6px; }
 .actbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 18px 0 6px; padding: 14px 18px; border: 1px dashed var(--border); border-radius: 12px; background: var(--surface-1); }
 @media print { header, .scbar, .stepnav, .actbar, #decide, #wizard, details.gk, h2.part:not(#finTitle) { display: none !important; } .blk { break-inside: avoid; } }
+.s0 { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.s0v { font-size: 30px; font-weight: 800; } .s0s { font-size: 14px; color: var(--text-secondary); }
+.tile .v .from { color: var(--text-secondary); font-weight: 600; font-size: 0.8em; }
 .bub.b3 { grid-template-columns: repeat(3, 1fr); }
 .sugblk { border: 2px solid var(--s2); background: #fff8f3; }
 .bub { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
@@ -348,11 +351,11 @@ table.opt td.pos { color: #157a32; } table.opt td.neg { color: #c62828; }
     <div class="finhead"><h2 class="part" id="finTitle" style="border:0;padding-top:0;margin:6px 0"></h2></div>
     <div id="pendNote"></div>
     <div class="blk">
-      <h2>0 · Your surplus today <span class="sub">at today's SNB curve, before any move</span></h2>
-      <div class="bub b3" id="fin0"></div>
+      <h2>0 · Your surplus today <span class="sub">before any move</span></h2>
+      <div id="fin0"></div>
     </div>
     <div class="blk">
-      <h2>1 · What happens without a hedge <span class="sub">if you leave everything as it is</span></h2>
+      <h2>1 · What happens without a hedge <span class="sub">your surplus after each move</span></h2>
       <div class="bub b3" id="fin1"></div>
     </div>
     <div class="blk sugblk">
@@ -1259,10 +1262,10 @@ function render(inp, s) {
 
   // ---- tab 2 ----
   const traded = E.sum(Object.values(M.applied).map((x) => Math.abs(x)));
-  $("fin0").innerHTML = bub("Bonds (what you own)", chf(E.sum(inp.A), false), "market value of all your bonds today") +
-    bub("Promises (what you owe)", chf(E.sum(inp.L), false), "today's value of the payments promised to clients") +
-    bub("Surplus = bonds − promises", chf(S0, false), "the cushion the tool protects");
-  const dropFirst = (id) => { const d = document.createElement("div"); d.innerHTML = $(id).innerHTML; d.firstElementChild.remove(); return d.innerHTML; };
+  $("fin0").innerHTML = `<div class="s0"><span class="s0v">${chf(S0, false)}</span><span class="s0s">what the bonds are worth (${chf(E.sum(inp.A), false)}) minus what the promises are worth (${chf(E.sum(inp.L), false)})</span></div>`;
+  const dropFirst = (id) => { const d = document.createElement("div"); d.innerHTML = $(id).innerHTML; d.firstElementChild.remove();
+    d.querySelectorAll(".tile").forEach((t) => { if (t.querySelector(".k").textContent.startsWith("If")) t.querySelector(".v").insertAdjacentHTML("afterbegin", `<span class="from">${chf(S0, false)} → </span>`); });
+    return d.innerHTML; };
   $("fin1").innerHTML = dropFirst("tiles1");
   $("fin2Title").innerHTML = inp.hedge === "none" || !inp.ratio ? `2 · How to protect? <span class="sub">you chose no hedge</span>`
     : `2 · How to protect? ${HEDGE_SHORT[inp.hedge][0]}, at ${ratioTxt} <span class="sub">bonds traded: ${chf(traded, false)}</span>`;
