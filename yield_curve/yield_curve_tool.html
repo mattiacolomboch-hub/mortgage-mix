@@ -344,15 +344,24 @@ table.opt td.pos { color: #157a32; } table.opt td.neg { color: #c62828; }
   <div id="final" style="display:none">
     <div class="finhead"><h2 class="part" id="finTitle" style="border:0;padding-top:0;margin:6px 0"></h2></div>
     <div id="pendNote"></div>
-    <div class="tiles" id="tiles2"></div>
-    <div style="margin-top:16px">
-      <div class="panel"><h2>The trades <span class="tag hyp">Hypothetical</span></h2><div id="tblTrades"></div>
-        <details><summary><b>Technical: exposure to each movement after the hedge</b></summary><div id="tblExpo"></div>
-        <p class="note">H1, H2, H3 solve the square linear system V<sub>k</sub>ᵀU·n = −V<sub>k</sub>ᵀg for the first k movements (1×1, 2×2, 3×3). Duration-matching only sets the total DV01 gap to zero, so it does not say which maturity to use.</p></details></div>
+    <div class="blk">
+      <h2>1 · Your situation today, without a hedge <span class="sub">if you leave everything as it is</span></h2>
+      <div class="bub" id="fin1"></div>
     </div>
-    <div class="panel" style="margin-top:16px"><h2>All moves at a glance, with your hedge <span class="tag calc">Calculated</span></h2><div id="tblAll"></div>
-      <p class="note">Exact change in surplus for every move in the menu, without and with your hedge.</p><p class="note" id="readAll"></p></div>
-    <h2 class="part">Good to know <span class="sub">why the numbers look like this; not needed for the decision</span></h2>
+    <div class="blk sugblk">
+      <h2 id="fin2Title"></h2>
+      <div class="bub" id="fin2"></div>
+      <h3 style="margin:18px 0 8px;font-size:17px">The trades <span class="tag hyp">Hypothetical</span></h3>
+      <div id="tblTrades"></div>
+      <details class="i"><summary>ⓘ Technical: exposure to each movement after the hedge</summary><div id="tblExpo"></div>
+        <p class="note">H1, H2, H3 solve the square linear system V<sub>k</sub>ᵀU·n = −V<sub>k</sub>ᵀg for the first k movements (1×1, 2×2, 3×3). Duration-matching only sets the total DV01 gap to zero, so it does not say which maturity to use.</p></details>
+    </div>
+    <div class="blk">
+      <h2>3 · All moves at a glance (CHF) <span class="sub">change in surplus, without and with your hedge</span></h2>
+      <div id="tblAll"></div>
+      <p class="note" id="readAll"></p>
+    </div>
+    <h2 class="part">Further analysis of this result <span class="sub">depends on the moves you chose; not needed for the decision</span></h2>
     <details class="gk"><summary>Why duration alone gets it wrong, and how the curve moves</summary>
     <div class="story" id="story1"></div>
     <div class="grid2" style="margin-top:16px">
@@ -362,21 +371,26 @@ table.opt td.pos { color: #157a32; } table.opt td.neg { color: #c62828; }
         <p class="note">Spot rates of Confederation bonds (% per year). Today = SNB curve of 30 Nov 2026.</p></div>
     </div>
     </details>
-    <details class="gk"><summary>Where the change comes from (level, slope, curvature) and all moves without a hedge</summary>
-    <div class="grid2">
+    <details class="gk"><summary>Where the change comes from (level, slope, curvature)</summary>
+    <div>
       <div class="panel"><h2>Where the change comes from: the 3 movements <span class="tag calc">Calculated</span></h2><div id="legParts" class="legend"></div><div class="chart" id="chParts"></div>
         <p class="note">Amounts in CHF (unit on the axis). First-order change split into level, slope, curvature and the 9 remaining movements: e<sub>k</sub> · f<sub>k</sub>, with e = Vᵀg (exposure) and f = VᵀΔy (size of each movement in the scenario). The parts add up exactly to the first-order total.</p></div>
-      <div class="panel"><h2>All moves at a glance, no hedge <span class="tag calc">Calculated</span></h2><div id="tblAll0"></div>
-        <p class="note">Exact change in surplus for every move in the menu. "Bonds alone" is what a view that ignores the promises would report.</p></div>
     </div>
     </details>
-    <details class="gk"><summary>The market: the 3 typical movements <span class="sub">(from the SNB data and the history window, not from your scenario)</span></summary>
+    <h2 class="part">Good to know <span class="sub">(general results: they do not depend on the moves you chose)</span></h2>
+    <details class="gk"><summary>The market: the 3 typical movements <span class="sub">(from the SNB data and the history window)</span></summary>
     <div class="tiles" id="tiles3"></div>
     <div class="grid2" style="margin-top:16px">
       <div class="panel"><h2>Shapes of the 3 typical movements <span class="tag calc">Calculated</span></h2><div id="legLoad" class="legend"></div><div class="chart" id="chLoad"></div>
         <p class="note">Eigenvectors of the covariance matrix Σ of monthly changes (bp) for the chosen window. Level: all maturities move together. Slope: short and long ends move in opposite directions. Curvature: the middle against both ends.</p></div>
       <div class="panel"><h2>Where the surplus is exposed, by maturity <span class="tag calc">Calculated</span></h2><div id="legGrad" class="legend"></div><div class="chart" id="chGrad"></div>
         <p class="note">Amounts in CHF (unit on the axis): change when the rate at one maturity falls by 1 bp, all others unchanged (key-rate DV01). Surplus = bonds gain minus extra cost of promises = −g.</p></div>
+    </div>
+    </details>
+    <details class="gk"><summary>Why the promises matter: bonds alone vs surplus, for every move</summary>
+    <div>
+      <div class="panel"><h2>Bonds alone vs surplus, no hedge <span class="tag calc">Calculated</span></h2><div id="tblAll0"></div>
+        <p class="note">Exact change in surplus for every move in the menu. "Bonds alone" is what a view that ignores the promises would report.</p></div>
     </div>
     </details>
     <details class="gk"><summary>Risk split and sensitivities (technical table)</summary>
@@ -1836,11 +1850,19 @@ function render(inp, s) {
       const u = U.impact(SC[k].dy).exact, b = U.impact(SC[k].dy).bondsAloneExact;
       return [NAME[k], SC[k].kind, { v: chf(u), c: cls(u) }, { v: chf(b), c: cls(b) }];
     }));
-  table("tblAll", ["Move", "Type", "No hedge", hedgeOn ? `With your hedge (${HEDGE_SHORT[inp.hedge][0]} at ${ratioTxt})` : "With your hedge (none chosen)"],
-    allKeys.map((k) => {
-      const u = U.impact(SC[k].dy).exact, h = H.impact(SC[k].dy).exact;
-      return [NAME[k], SC[k].kind, { v: chf(u), c: cls(u) }, { v: hedgeOn ? chf(h) : "–", c: hedgeOn ? cls(h) : "" }];
-    }));
+  {
+    const keys = [inp.mainKey, inp.altKey, ...allKeys.filter((k) => k !== inp.mainKey && k !== inp.altKey && SC[k])];
+    const scOf = (k) => (k === inp.mainKey ? inp.main : k === inp.altKey ? inp.alt : SC[k]);
+    const nmOf = (k) => (k === inp.mainKey ? nmMain : k === inp.altKey ? nmAlt : NAME[k]);
+    const c2 = (v) => `<td class="${cls(v)}"><b>${chf(v)}</b> <span class="sub">(${pct(v)})</span></td>`;
+    const rowsA = keys.map((k, i) => {
+      const sc = scOf(k), u = U.impact(sc.dy).exact, h = H.impact(sc.dy).exact;
+      const lab = i === 0 ? ' <span class="selpill">the move you protect against</span>' : i === 1 ? ' <span class="selpill" style="opacity:.7">the other direction</span>' : "";
+      return `<tr${i < 2 ? ' class="cur"' : ""}><td style="text-align:left">${esc(nmOf(k))} ${tagOf(sc)}${lab}</td>${c2(u)}${hedgeOn ? c2(h) : "<td>–</td>"}</tr>`;
+    }).join("");
+    $("tblAll").innerHTML = `<div class="tw"><table class="opt"><thead><tr><th style="text-align:left">Move</th><th>Without a hedge</th><th>${hedgeOn ? `With your hedge (${HEDGE_SHORT[inp.hedge][0]} at ${ratioTxt})` : "With your hedge (none chosen)"}</th></tr></thead><tbody>${rowsA}
+      <tr><td style="text-align:left">Typical monthly move <span class="tag calc">calculated</span></td><td><b>${pm(U.risk)}</b></td><td>${hedgeOn ? `<b>${pm(H.risk)}</b>` : "–"}</td></tr></tbody></table></div>`;
+  }
   {
     const vb = (x) => (x < 0 ? "falls by " : "rises by ") + chf(Math.abs(x)).replace("+", "");
     const rows = allKeys.map((k) => ({ k, u: U.impact(SC[k].dy).exact, h: H.impact(SC[k].dy).exact }));
@@ -1894,11 +1916,10 @@ function render(inp, s) {
 
   // ---- tab 2 ----
   const traded = E.sum(Object.values(M.applied).map((x) => Math.abs(x)));
-  $("tiles2").innerHTML = `
-    <div class="tile"><div class="k">Your hedge</div><div class="v" style="font-size:18px">${HEDGE_SHORT[inp.hedge][0]}</div><div class="s">At ${ratioTxt} of the full hedge. Bonds traded: ${chf(traded, false)}.</div></div>
-    <div class="tile hl"><div class="k">"${esc(nmMain)}": no hedge → with hedge</div><div class="v" style="font-size:19px">${chf(uMain.exact)} → ${chf(rMain.exact)}</div><div class="s">What the hedge protects.</div></div>
-    <div class="tile hl"><div class="k">"${esc(nmAlt)}": no hedge → with hedge</div><div class="v" style="font-size:19px">${chf(uAlt.exact)} → ${chf(rAlt.exact)}</div><div class="s">What the protection costs you if rates go the other way.</div></div>
-    <div class="tile"><div class="k">Typical monthly move: no hedge → with hedge</div><div class="v" style="font-size:19px">${pm(U.risk)} → ${pm(H.risk)}</div><div class="s">±1 standard deviation over one month (about 2 months out of 3). Worst 1 month in 20 since 1998: ${chf(wU)} → ${chf(wH)}.</div></div>`;
+  $("fin1").innerHTML = $("tiles1").innerHTML;
+  $("fin2Title").innerHTML = inp.hedge === "none" || !inp.ratio ? `2 · How to protect? <span class="sub">you chose no hedge</span>`
+    : `2 · How to protect? ${HEDGE_SHORT[inp.hedge][0]}, at ${ratioTxt} <span class="sub">bonds traded: ${chf(traded, false)}</span>`;
+  $("fin2").innerHTML = $("tilesH").innerHTML;
   const MT = inp.hedge === "none" ? E.buildModel(D, { ...inp, hedge: "H1" }) : M;
   const to = MT.tradeoff(inp.main.dy, inp.alt.dy);
   legend("legTrade", [[`${nmMain} (exact)`, COLORS.s1, 1], [`${nmAlt} (exact)`, COLORS.s2, 1]]);
