@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MAMA Analyser: yield-curve risk X-ray</title>
+<title>Yield-curve risk X-ray: Swiss insurer surplus</title>
 <style>
 :root {
   --surface-0: #f6f7f9; --surface-1: #ffffff; --border: #e2e5ea;
@@ -15,7 +15,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text-primary); background: var(--surface-0); }
 header { position: relative; background: var(--navy); color: #fff; padding: 18px 28px; }
-header h1, header p { padding-right: 260px; }
+header h1, header p { padding-right: 430px; }
 .hnav { position: absolute; top: 16px; right: 24px; display: flex; gap: 8px; }
 .hnav button { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 8px; padding: 7px 12px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .hnav button:hover, .hnav button.on { background: #fff; color: var(--navy); }
@@ -242,12 +242,16 @@ table.opt td.pos { color: #157a32; } table.opt td.neg { color: #c62828; }
   .stepnav button.apply { margin-left: 0; }
   .progress .t { font-size: 10px; }
 }
+.credits { font-size: 15px; line-height: 1.7; }
+.credits .cgrp { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--s1); margin: 16px 0 6px; }
+.credits .crow { display: flex; gap: 16px; padding: 3px 0; } .credits .ck { width: 150px; flex: none; color: var(--text-secondary); }
+@media (max-width: 700px) { .credits .crow { flex-direction: column; gap: 0; } }
 </style>
 </head>
 <body>
 <header>
-  <nav class="hnav"><button data-info="t5">How it works</button><button data-info="t4">Validation</button></nav>
-  <h1>MAMA Analyser <span style="font-weight:400;opacity:.7">· Yield-curve risk X-ray</span></h1>
+  <nav class="hnav"><button data-info="t5">How it works</button><button data-info="t4">Validation</button><button data-info="t6">Sources and credits</button></nav>
+  <h1>Yield-curve risk X-ray</h1>
   <p>How much of a Swiss life insurer's surplus to hedge, and with which bonds. &nbsp;<span class="tag obs">Observed</span> SNB data &nbsp;<span class="tag calc">Calculated</span> by the tool &nbsp;<span class="tag hyp">Hypothetical</span> insurer and scenarios</p>
 </header>
 
@@ -497,7 +501,23 @@ table.opt td.pos { color: #157a32; } table.opt td.neg { color: #c62828; }
         <li>The split by movement depends on the history window; total risk, crisis replays and hedge sizes are more robust.</li>
         <li>Do not rely on it for moves far outside the data (the tool warns), for credit or inflation risk, or as a forecast of where rates will go.</li>
       </ul>
-      <p class="note">Data: Swiss National Bank data portal (data.snb.ch), cubes rendoblid and rendeiduebd, retrieved 3 Dec 2026. Full sources and credits at the bottom of the page.</p>
+      <p class="note">Data: Swiss National Bank data portal (data.snb.ch), cubes rendoblid and rendeiduebd, retrieved 3 Dec 2026. Authors and credits: see the "Sources and credits" tab.</p>
+    </div>
+  </section>
+  <section class="tab info" id="t6">
+    <div class="panel credits">
+      <h2>Sources and credits</h2>
+      <div class="cgrp">PROJECT</div>
+      <div class="crow"><div class="ck">Tool name</div><div>MAMA Analyser: yield-curve risk X-ray</div></div>
+      <div class="crow"><div class="ck">Authors</div><div>Matteo Andronache and Mattia Colombo, December 2026</div></div>
+      <div class="crow"><div class="ck">Data</div><div>Swiss National Bank, <a href="https://data.snb.ch" target="_blank" rel="noopener">data.snb.ch</a>, cubes rendoblid and rendeiduebd, retrieved 3 December 2026</div></div>
+      <div class="crow"><div class="ck">Example insurer</div><div>invented for illustration</div></div>
+      <div class="crow"><div class="ck">Production</div><div>design and maths: Matteo Andronache and Mattia Colombo · code written with the help of Claude (Anthropic)</div></div>
+      <div class="cgrp">COURSE</div>
+      <div class="crow"><div class="ck">Course</div><div>Mathematics for Economics and Finance, MSc in Finance, HEC Lausanne, Autumn 2026</div></div>
+      <div class="crow"><div class="ck">Notation</div><div>as in the course slides</div></div>
+      <div class="crow"><div class="ck">Instructor</div><div>Anastasiia Dobson (anastasiia.dobson@unil.ch)</div></div>
+      <div class="crow"><div class="ck">Assistants</div><div>Evangelos Drellias (evangelos.drellias@unil.ch), Paul Morellec (paul.morellec@unil.ch)</div></div>
     </div>
   </section>
   </div>
@@ -2115,6 +2135,5 @@ renderBar();
 renderWizard();
 
 </script>
-<footer class="wrap" id="credits" style="margin-top:40px;margin-bottom:40px"><div class="panel" style="font-size:14px;line-height:1.6"><h2 style="margin-bottom:4px">Sources and credits</h2><div style="font-size:12px;font-weight:700;letter-spacing:.08em;color:#0071e3;margin:16px 0 6px">PROJECT</div><div style="display:flex;gap:16px;padding:3px 0"><div style="width:150px;flex:none;color:#86868b">Tool name</div><div>MAMA Analyser: yield-curve risk X-ray</div></div><div style="display:flex;gap:16px;padding:3px 0"><div style="width:150px;flex:none;color:#86868b">Authors</div><div>Matteo Andronache and Mattia Colombo, December 2026</div></div><div style="display:flex;gap:16px;padding:3px 0"><div style="width:150px;flex:none;color:#86868b">Data</div><div>Swiss National Bank, data.snb.ch, cubes rendoblid and rendeiduebd, retrieved 3 December 2026</div></div><div style="display:flex;gap:16px;padding:3px 0"><div style="width:150px;flex:none;color:#86868b">Example insurer</div><div>invented for illustration</div></div><div style="display:flex;gap:16px;padding:3px 0"><div style="width:150px;flex:none;color:#86868b">Production</div><div>design and maths: Matteo Andronache and Mattia Colombo · code written with the help of Claude (Anthropic)</div></div><div style="font-size:12px;font-weight:700;letter-spacing:.08em;color:#0071e3;margin:16px 0 6px">COURSE</div><div style="display:flex;gap:16px;padding:3px 0"><div style="width:150px;flex:none;color:#86868b">Course</div><div>Mathematics for Economics and Finance, MSc in Finance, HEC Lausanne, Autumn 2026</div></div><div style="display:flex;gap:16px;padding:3px 0"><div style="width:150px;flex:none;color:#86868b">Notation</div><div>as in the course slides</div></div><div style="display:flex;gap:16px;padding:3px 0"><div style="width:150px;flex:none;color:#86868b">Instructor</div><div>Anastasiia Dobson (anastasiia.dobson@unil.ch)</div></div><div style="display:flex;gap:16px;padding:3px 0"><div style="width:150px;flex:none;color:#86868b">Assistants</div><div>Evangelos Drellias (evangelos.drellias@unil.ch), Paul Morellec (paul.morellec@unil.ch)</div></div></div></footer>
 </body>
 </html>
